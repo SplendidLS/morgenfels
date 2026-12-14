@@ -289,7 +289,7 @@ export function updatePerson(p, dt, t, spielerPos) {
   } else if (p.pose === 'trinken') {
     p.gestenT += dt;
     const zyk = (p.gestenT % 7) / 7; const hoch = zyk < 0.25 ? Math.sin(zyk / 0.25 * Math.PI) : 0;
-    p.arme[1].rotation.x = -0.5 - hoch * 1.4; p.arme[1].rotation.z = -0.25;
+    p.arme[1].rotation.x = -0.3 - hoch * 1.5; p.arme[1].rotation.z = -0.15;
     p.arme[0].rotation.x = -0.5;
   } else if (p.pose === 'schreiben') {
     p.gestenT += dt;

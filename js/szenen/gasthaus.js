@@ -15,7 +15,7 @@ export async function bauen(E, opts = {}) {
   const H = 3.4;
 
   // ---------- Raum ----------
-  B.boden(sc, 14, 10, T.steinplatten({ hell: 38, sat: 10, hue: 30, n: 3 }), { pro: 2.2, rau: 0.85 });
+  B.boden(sc, 14, 10, T.steinplatten({ hell: 38, sat: 10, hue: 30, n: 3 }), { pro: 2.2, rau: 0.85, farbe: 0xa89880 });
   const putzM = B.texMat(T.putz({ farbe: '#b9a585', flecken: 0.12 }), { rx: 4, ry: 1 });
   const holzM = B.texMat(T.holz({ farbe: [24, 38, 20], dielen: 8 }), { rau: 0.7, rx: 2, ry: 1 });
   // Untere Wandvertaefelung + Putz
@@ -73,7 +73,7 @@ export async function bauen(E, opts = {}) {
   B.quader(sc, 0.06, 1.0, 1.2, B.m('#050302', { rau: 1 }), 6.18, 0.6, 0.5, { schatten: false });
   B.quader(sc, 1.0, 0.1, 2.6, B.m('#4a3424'), 6.5, 2.0, 0.5);
   const fe = B.feuer(sc, 6.35, 0.1, 0.5, 0.8);
-  const feuerL = new THREE.PointLight('#ff8a3a', 14, 11, 1.4); feuerL.position.set(5.7, 0.9, 0.5); feuerL.castShadow = true; feuerL.shadow.mapSize.set(1024, 1024); feuerL.shadow.bias = -0.002; feuerL.shadow.normalBias = 0.04; sc.add(feuerL);
+  const feuerL = new THREE.PointLight('#ff8a3a', 14, 11, 1.4); feuerL.position.set(5.7, 0.9, 0.5); feuerL.castShadow = true; feuerL.shadow.mapSize.set(1024, 1024); feuerL.shadow.bias = -0.002; feuerL.shadow.normalBias = 0.04; feuerL.shadow.radius = 6; sc.add(feuerL);
   E.box(6.1, 7, -0.7, 1.7);
 
   // Kronleuchter
@@ -93,7 +93,8 @@ export async function bauen(E, opts = {}) {
 
   // Tische und Stuehle
   const tischM = B.texMat(T.holz({ farbe: [26, 40, 26], dielen: 4 }), { rau: 0.5 });
-  const tischAn = (x, z, rund = true, w = 1.1) => { B.tisch(sc, x, z, { rund, w, d: 0.8, holzMat: tischM }); E.boxUm(x, z, w * 0.85, rund ? w * 0.85 : 0.8); kerzen.push(B.kerze(sc, x + 0.1, 0.785, z, { h: 0.1 })); };
+  const tischLichter = [];
+  const tischAn = (x, z, rund = true, w = 1.1) => { B.tisch(sc, x, z, { rund, w, d: 0.8, holzMat: tischM }); E.boxUm(x, z, w * 0.85, rund ? w * 0.85 : 0.8); kerzen.push(B.kerze(sc, x + 0.1, 0.785, z, { h: 0.1 }));  };
   tischAn(-1.5, -2.5); tischAn(2, -2.8); tischAn(-1, 1.5); tischAn(3, 2); tischAn(5.6, -3.6, true, 0.8);
   const stuehle = [[-1.5, -3.2, 0], [-2.2, -2.5, Math.PI / 2], [-0.8, -2.5, -Math.PI / 2], [2, -3.55, 0], [-1.7, 1.5, Math.PI / 2], [-0.3, 1.5, -Math.PI / 2], [2.3, 2, Math.PI / 2], [3.7, 2, -Math.PI / 2], [6.2, -3.6, -Math.PI / 2], [2.7, -2.8, -Math.PI / 2]];
   for (const [x, z, ry] of stuehle) { B.stuhl(sc, x, z, ry, tischM); }
@@ -249,12 +250,12 @@ export async function bauen(E, opts = {}) {
     lorenz.root.visible = false; lorenz.def.bedingung = () => false;
   }
   E._wechselt = false;
-  if (opts.vonGasse) return { start: [4.5, -9.2, 0 + Math.PI], boden: 'stein' };
+  if (opts.vonGasse) return { start: [4.5, -9.2, 0 + Math.PI], boden: 'stein', umgebung: 0.15, post: { belichtung: 1.0, bloom: { staerke: 0.65, radius: 0.55, schwelle: 0.75 }, ao: { radius: 0.4, staerke: 1.0 }, farbe: { saettigung: 1.05, kontrast: 1.08, waerme: 0.04, schattenTon: [0.0, 0.005, 0.02], vignette: 0.3, anheben: 0.035 } } };
   if (!st.flag('gasthaus_intro')) {
     st.dispatch({ type: 'flag', key: 'gasthaus_intro' });
     setTimeout(() => ui.toast('Geh mit W A S D, sieh dich mit der Maus um. Sprich Leute mit E an.', 6500), 1500);
   }
-  return { start: [-4, 4.1, 0], boden: 'stein' };
+  return { start: [-4, 4.1, 0], boden: 'stein', umgebung: 0.15, post: { belichtung: 1.0, bloom: { staerke: 0.65, radius: 0.55, schwelle: 0.75 }, ao: { radius: 0.4, staerke: 1.0 }, farbe: { saettigung: 1.05, kontrast: 1.08, waerme: 0.04, schattenTon: [0.0, 0.005, 0.02], vignette: 0.3, anheben: 0.035 } } };
 }
 
 // ---------------------------------------------------------------- Gespraeche

@@ -79,8 +79,8 @@ export async function bauen(E, opts = {}) {
   A.musik('bank'); A.ambiente(['uhr']);
   ui.hudZeigen(true);
   if (!st.flag('bank_besucht')) ui.ziel('Sprich mit dem Zwerg am mittleren Schalter.');
-  if (opts.vonStollen) return { start: [0, -7.6, 0], boden: 'stein' };
-  return { start: [0, -0.4, 0], boden: 'stein' };
+  if (opts.vonStollen) return { start: [0, -7.6, 0], boden: 'stein', umgebung: 0.3, post: { belichtung: 1.0, bloom: { staerke: 0, radius: 0.4, schwelle: 1 }, ao: { an: false }, farbe: { waerme: 0, vignette: 0, kontrast: 1, saettigung: 1, koernung: 0, schattenTon: [0, 0, 0], lichterTon: [0, 0, 0] } } };
+  return { start: [0, -0.4, 0], boden: 'stein', umgebung: 0.3, post: { belichtung: 1.0, bloom: { staerke: 0, radius: 0.4, schwelle: 1 }, ao: { an: false }, farbe: { waerme: 0, vignette: 0, kontrast: 1, saettigung: 1, koernung: 0, schattenTon: [0, 0, 0], lichterTon: [0, 0, 0] } } };
 }
 
 async function gesprBodo(c, E) {

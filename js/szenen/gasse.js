@@ -15,15 +15,15 @@ export async function bauen(E, opts = {}) {
   sc.fog = new THREE.Fog('#d8c8a8', 30, 110);
 
   // ---------- Boden ----------
-  B.boden(sc, BREIT * 2 + 0.2, 80, T.pflaster({ grau: 50 }), { pro: 1.6, z: -38, rau: 0.9 });
+  B.boden(sc, BREIT * 2 + 0.2, 80, T.pflaster({ grau: 50 }), { pro: 1.6, z: -38, rau: 0.9, farbe: 0xf0dcc0 });
   B.boden(sc, 26, 16, T.steinplatten({ hell: 62, sat: 8, hue: 40, n: 4 }), { pro: 3, z: -70, y: 0.002 });
   // Rinnsteine
   for (const s of [-1, 1]) B.quader(sc, 0.3, 0.05, 78, B.m('#4a4640', { rau: 0.9 }), s * (BREIT - 0.15), 0.02, -38, { schatten: false });
 
   // ---------- Himmel und Licht ----------
-  B.himmelKuppel(sc, T.himmel([[0, '#5a86c0'], [0.38, '#9cc0e0'], [0.5, '#f4dcb0'], [0.52, '#c8b08a'], [1, '#5a4a3a']], { wolken: 18 }), 250);
-  sc.add(new THREE.HemisphereLight('#c8dcf0', '#7a6248', 1.1));
-  const sonne = new THREE.DirectionalLight('#ffe0b0', 2.2);
+  B.himmelKuppel(sc, T.himmel([[0, '#4a76b4'], [0.38, '#88acd2'], [0.5, '#e4caa0'], [0.52, '#c8b08a'], [1, '#5a4a3a']], { wolken: 18 }), 250).material.color.setScalar(0.85);
+  sc.add(new THREE.HemisphereLight('#c8dcf0', '#7a6248', 0.8));
+  const sonne = new THREE.DirectionalLight('#ffd8a0', 2.7);
   sonne.castShadow = true; sonne.shadow.mapSize.set(2048, 2048);
   Object.assign(sonne.shadow.camera, { left: -22, right: 22, top: 22, bottom: -22, near: 1, far: 80 });
   sonne.shadow.bias = -0.0008; sonne.shadow.normalBias = 0.02;
@@ -76,14 +76,14 @@ export async function bauen(E, opts = {}) {
   const saeule = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.25, 1.6, 12), sm); saeule.position.y = 1.1; saeule.castShadow = true; brunnen.add(saeule);
   const schale = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.2, 0.25, 20), sm); schale.position.y = 1.85; schale.castShadow = true; brunnen.add(schale);
   // Leuchtende Laterne auf dem Brunnen
-  const lat = new THREE.Mesh(new THREE.OctahedronGeometry(0.22), B.m('#fff0c0', { emissive: '#ffcf70', ei: 2 })); lat.position.y = 2.4; brunnen.add(lat);
+  const lat = new THREE.Mesh(new THREE.OctahedronGeometry(0.22), B.m('#fff0c0', { emissive: '#ffcf70', ei: 0.9 })); lat.position.y = 2.4; brunnen.add(lat);
   const wasserStrahl = [];
   for (let i = 0; i < 8; i++) { const a = i * 0.785; const s = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.03, 1.3, 5), new THREE.MeshStandardMaterial({ color: '#c8e8f8', transparent: true, opacity: 0.45, roughness: 0.1 })); s.position.set(Math.cos(a) * 0.55, 1.25, Math.sin(a) * 0.55); s.rotation.set(Math.sin(a) * 0.25, 0, -Math.cos(a) * 0.25); brunnen.add(s); wasserStrahl.push(s); }
   E.boxUm(0, -50, 3.2, 3.2);
 
   // ---------- Laternen, Wimpel, schwebende Lichter ----------
   const latM = B.m('#1c1814', { metall: 0.7, rau: 0.4 });
-  const glasM = B.m('#ffe8b0', { emissive: '#ffc060', ei: 1.4 });
+  const glasM = B.m('#ffe8b0', { emissive: '#ffc060', ei: 0.8 });
   for (let z = -5; z > -62; z -= 9) {
     for (const s of [-1, 1]) {
       const x = s * (BREIT - 0.45), zz = z + (s > 0 ? 4.5 : 0);
@@ -108,10 +108,10 @@ export async function bauen(E, opts = {}) {
     }
   }
   const lichter = [];
-  for (let i = 0; i < 40; i++) {
-    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: T.glow(), color: new THREE.Color().setHSL(0.1 + Math.random() * 0.05, 0.9, 0.7), transparent: true, opacity: 0.8, depthWrite: false, blending: THREE.AdditiveBlending }));
+  for (let i = 0; i < 18; i++) {
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: T.glow(), color: new THREE.Color().setHSL(0.1 + Math.random() * 0.05, 0.9, 0.45), transparent: true, opacity: 0.45, depthWrite: false, blending: THREE.AdditiveBlending }));
     s.scale.setScalar(0.25 + Math.random() * 0.2);
-    s.userData = { x: (Math.random() - 0.5) * 6, y: 4 + Math.random() * 4, z: -2 - Math.random() * 58, p: Math.random() * 10 };
+    s.userData = { x: (Math.random() - 0.5) * 5, y: 3.2 + Math.random() * 2, z: -2 - Math.random() * 58, p: Math.random() * 10 };
     sc.add(s); lichter.push(s);
   }
 
@@ -269,9 +269,9 @@ export async function bauen(E, opts = {}) {
     setTimeout(() => ui.toast('Die Einkaufsliste findest du mit L. Läden betrittst du mit E an der Tür.', 6000), 2500);
   }
   const hoehe = (x, z) => (Math.abs(x) < 7 && z < -64.1 ? Math.min(0.72, Math.max(0, Math.ceil((-64.1 - z) / 0.45)) * 0.18) : 0);
-  if (opts.von === 'bank') return { start: [bankTuer.x, bankTuer.z + 3.4, Math.PI], boden: 'stein', hoehe };
-  if (opts.von === 'werkstatt') { const t = tueren.werkstatt; return { start: [t.tuer.x + t.normal.x * 1.3, t.tuer.z + t.normal.z * 1.3, yawVon(t.normal)], boden: 'stein', hoehe }; }
-  return { start: [0, -0.8, 0], boden: 'stein', hoehe, umgebung: 0.2 };
+  if (opts.von === 'bank') return { start: [bankTuer.x, bankTuer.z + 3.4, Math.PI], boden: 'stein', hoehe, umgebung: 0.2, post: { belichtung: 1.07, bloom: { staerke: 0.25, radius: 0.45, schwelle: 0.95 }, ao: { radius: 0.45, staerke: 1.0 }, farbe: { saettigung: 1.1, kontrast: 1.1, waerme: 0.05, vignette: 0.22, lichterTon: [0.02, 0.01, -0.01] } } };
+  if (opts.von === 'werkstatt') { const t = tueren.werkstatt; return { start: [t.tuer.x + t.normal.x * 1.3, t.tuer.z + t.normal.z * 1.3, yawVon(t.normal)], boden: 'stein', hoehe, umgebung: 0.2, post: { belichtung: 1.07, bloom: { staerke: 0.25, radius: 0.45, schwelle: 0.95 }, ao: { radius: 0.45, staerke: 1.0 }, farbe: { saettigung: 1.1, kontrast: 1.1, waerme: 0.05, vignette: 0.22, lichterTon: [0.02, 0.01, -0.01] } } }; }
+  return { start: [0, -0.8, 0], boden: 'stein', hoehe, umgebung: 0.2, post: { belichtung: 1.07, bloom: { staerke: 0.25, radius: 0.45, schwelle: 0.95 }, ao: { radius: 0.45, staerke: 1.0 }, farbe: { saettigung: 1.1, kontrast: 1.1, waerme: 0.05, vignette: 0.22, lichterTon: [0.02, 0.01, -0.01] } } };
 }
 
 // Yaw so, dass der Blick in Richtung des Vektors zeigt (Kamera blickt bei Yaw 0 nach -z)
@@ -422,8 +422,8 @@ function streifen(farbe) {
 // ---------------------------------------------------------------- Bank
 function bank(E, sc) {
   const z0 = -64; // Vorderkante der Treppe
-  const marmor = B.texMat(T.steinplatten({ hell: 86, sat: 4, hue: 40, n: 2, seed: 30 }), { rau: 0.35, rx: 2, ry: 2 });
-  const weiss = B.m('#ece6da', { rau: 0.5 });
+  const marmor = B.texMat(T.steinplatten({ hell: 74, sat: 6, hue: 38, n: 2, seed: 30 }), { rau: 0.35, rx: 2, ry: 2 });
+  const weiss = B.m('#d8d0c2', { rau: 0.5 });
   // Treppe
   for (let i = 0; i < 4; i++) B.quader(sc, 14 - i * 0.4, 0.18, 1.2 - i * 0.05, marmor, 0, 0.09 + i * 0.18, z0 - 0.4 - i * 0.45);
   // Baukoerper

@@ -11,7 +11,7 @@ export const id = 'werkstatt';
 export async function bauen(E) {
   const sc = E.scene, st = E.store, ui = E.ui, A = E.audio;
   sc.background = new THREE.Color('#0b0907');
-  sc.fog = new THREE.Fog('#0f0b08', 10, 30);
+  sc.fog = new THREE.Fog('#0f0b08', 14, 40);
   const H = 5;
   B.boden(sc, 5, 12, T.holz({ farbe: [24, 36, 18], dielen: 9, seed: 41 }), { pro: 2, z: -6, rau: 0.7 });
   const wm = B.texMat(T.putz({ farbe: '#6a5a48', flecken: 0.2 }), { rx: 2, ry: 2 });
@@ -59,9 +59,9 @@ export async function bauen(E) {
   const stapel = [];
   for (let k = 0; k < 6; k++) { const b = B.quader(sc, 0.38, 0.09, 0.1, B.m(['#3a2a1e', '#5a4a3a', '#2a2a2e'][k % 3], { rau: 0.85 }), 1.1 + (Math.random() - 0.5) * 0.04, 1.11 + k * 0.09, -9.15, {}); b.rotation.y = (Math.random() - 0.5) * 0.3; stapel.push(b); }
   const papiere = [];
-  for (let k = 0; k < 8; k++) { const p = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.28), new THREE.MeshStandardMaterial({ color: '#e8dcc0', side: THREE.DoubleSide, roughness: 0.9 })); p.rotation.x = -Math.PI / 2; p.position.set(-0.5 + Math.random() * 0.6, 1.065 + k * 0.002, -9.1 + Math.random() * 0.1); sc.add(p); papiere.push(p); }
+  for (let k = 0; k < 8; k++) { const p = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.28), new THREE.MeshStandardMaterial({ color: '#b8a888', side: THREE.DoubleSide, roughness: 0.95 })); p.rotation.x = -Math.PI / 2; p.position.set(-0.5 + Math.random() * 0.6, 1.065 + k * 0.002, -9.1 + Math.random() * 0.1); sc.add(p); papiere.push(p); }
   // Licht
-  const lampe = new THREE.PointLight('#ffc070', 9, 8, 1.4); lampe.position.set(0, 2.6, -8.6); lampe.castShadow = true; lampe.shadow.mapSize.set(1024, 1024); sc.add(lampe);
+  const lampe = new THREE.PointLight('#ffc070', 7, 8, 1.4); lampe.position.set(0, 2.6, -8.6); lampe.castShadow = true; lampe.shadow.mapSize.set(1024, 1024); sc.add(lampe);
   const schirm = new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.25, 16, 1, true), new THREE.MeshStandardMaterial({ color: '#3a4a3a', side: THREE.DoubleSide, roughness: 0.6, emissive: '#ffb060', emissiveIntensity: 0.2 })); schirm.position.set(0, 2.75, -8.6); sc.add(schirm);
   const kabel = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.005, H - 2.8, 4), B.m('#111')); kabel.position.set(0, 2.85 + (H - 2.85) / 2, -8.6); sc.add(kabel);
   const fenster = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 2.0), new THREE.MeshStandardMaterial({ color: '#a8b8c8', emissive: '#c8d4e0', emissiveIntensity: 0.9 })); fenster.position.set(-1.0, 1.7, -0.02); fenster.rotation.y = Math.PI; sc.add(fenster);
@@ -70,10 +70,10 @@ export async function bauen(E) {
   for (const z of [-3, -6]) { const l = new THREE.PointLight('#ffb870', 3, 6, 1.5); l.position.set(0, 3.4, z); sc.add(l); }
   const kerzen = [B.kerze(sc, -0.4, 1.06, -9.2, { h: 0.18 })];
   // Staub im Licht
-  const nS = 400, pa = new Float32Array(nS * 3);
+  const nS = 220, pa = new Float32Array(nS * 3);
   for (let k = 0; k < nS; k++) { pa[k * 3] = (Math.random() - 0.5) * 4; pa[k * 3 + 1] = Math.random() * 4; pa[k * 3 + 2] = -Math.random() * 11; }
   const staubGeo = new THREE.BufferGeometry(); staubGeo.setAttribute('position', new THREE.BufferAttribute(pa, 3));
-  const staub = new THREE.Points(staubGeo, new THREE.PointsMaterial({ color: 0xffe8c0, size: 0.018, map: T.glow(), transparent: true, opacity: 0.6, depthWrite: false, blending: THREE.AdditiveBlending })); sc.add(staub);
+  const staub = new THREE.Points(staubGeo, new THREE.PointsMaterial({ color: 0xffe8c0, size: 0.014, map: T.glow(), transparent: true, opacity: 0.4, depthWrite: false, blending: THREE.AdditiveBlending })); sc.add(staub);
   // Tuer hinaus
   B.quader(sc, 1.0, 2.3, 0.08, B.m('#2a1a10', { rau: 0.7 }), 1.3, 1.15, -0.04);
   E.interaktion({ pos: [1.3, 1.3, -0.3], radius: 1.6, text: 'Zurück in die Gasse', aktion: () => { A.spiel('ladenglocke'); E.spieler.steuerbar = false; E.wechsel('gasse', { von: 'werkstatt' }); } });
@@ -111,7 +111,7 @@ export async function bauen(E) {
   A.musik('werkstatt'); A.ambiente(['uhr']);
   ui.hudZeigen(true);
   ui.ziel(st.s.zauberstab ? 'Zurück in die Gasse.' : 'Läute die Glocke auf der Theke.');
-  return { start: [0, -0.9, 0], boden: 'holz', umgebung: 0.25 };
+  return { start: [0, -0.9, 0], boden: 'holz', umgebung: 0.18, post: { belichtung: 1.1, bloom: { staerke: 0.45, radius: 0.5, schwelle: 0.88 }, ao: { staerke: 1.1, radius: 0.45 }, farbe: { waerme: 0.06, vignette: 0.35, kontrast: 1.08, anheben: 0.04 } } };
 }
 
 // ---------------------------------------------------------------- Ablauf mit Meisterin Holm

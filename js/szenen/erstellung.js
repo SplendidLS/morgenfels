@@ -121,7 +121,7 @@ export async function bauen(E) {
       cv.removeEventListener('pointerdown', pd); removeEventListener('pointermove', pm); removeEventListener('pointerup', pu);
       p.remove();
       E.spieler.kameraFrei = false;
-      res({ steuerbar: false, fertig: true });
+      res({ steuerbar: false, fertig: true, post: { bloom: { staerke: 0.5, radius: 0.6, schwelle: 0.7 }, farbe: { waerme: 0.05, vignette: 0.45, kontrast: 1.08 } } });
     };
   });
 }

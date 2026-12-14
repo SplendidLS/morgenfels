@@ -129,7 +129,7 @@ export async function bauen(E) {
   for (const [w, h, dd, x, y, z] of [[1.3, 0.06, 2.4, 0, 0.28, 0], [0.06, 0.6, 2.4, -0.62, 0.55, 0], [0.06, 0.6, 2.4, 0.62, 0.55, 0], [1.3, 0.6, 0.06, 0, 0.55, -1.18], [1.3, 0.6, 0.06, 0, 0.55, 1.18]]) { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, dd), lm); b.position.set(x, y, z); lore.add(b); }
   for (const s of [-1, 1]) { const r = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.06, 2.5), B.m('#2a2622', { metall: 0.9, rau: 0.3 })); r.position.set(s * 0.64, 0.86, 0); lore.add(r); }
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const r = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.08, 14), B.m('#2a2a2a', { metall: 0.8 })); r.rotation.z = Math.PI / 2; r.position.set(sx * 0.6, 0.22, sz * 0.8); lore.add(r); }
-  const laterne = new THREE.PointLight('#ffb060', 18, 16, 1.5); laterne.position.set(0.45, 1.6, -1.4); laterne.castShadow = true; laterne.shadow.mapSize.set(512, 512); lore.add(laterne);
+  const laterne = new THREE.PointLight('#ffb060', 22, 16, 1.5); laterne.position.set(0, 1.9, -0.2); laterne.castShadow = true; laterne.shadow.mapSize.set(512, 512); lore.add(laterne);
   const latM = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.22, 0.15), B.m('#ffe0a0', { emissive: '#ffb060', ei: 2 })); latM.position.set(0.45, 1.25, -1.05); lore.add(latM);
   const stange = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.5, 6), lm); stange.position.set(0.45, 1.0, -1.05); lore.add(stange);
   const griesgram = person({ zwerg: true, groesse: 1.15, haut: '#c99470', haar: '#5a5a5a', bart: '#8a8a8a', frisur: 'glatze', robe: '#3a2a1a', akzent: '#c9a35a', sitzt: true, nase: 1.35 });
@@ -146,7 +146,7 @@ export async function bauen(E) {
   ui.hudZeigen(false);
 
   fahrt(E, { kurve, L, lore, griesgram, tuer, raumL, ende, muenzen }).catch((e) => console.error(e));
-  return { steuerbar: false, boden: 'stein' };
+  return { steuerbar: false, boden: 'stein', umgebung: 0.05, post: { belichtung: 1.1, bloom: { staerke: 0.9, radius: 0.7, schwelle: 0.55 }, ao: { radius: 0.8, staerke: 1.0 }, farbe: { waerme: 0.02, schattenTon: [0.0, 0.01, 0.04], vignette: 0.5, kontrast: 1.1 } } };
 }
 
 async function fahrt(E, o) {

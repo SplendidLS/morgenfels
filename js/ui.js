@@ -331,7 +331,7 @@ export class UI {
         <label>Musik <input type="range" min="0" max="1" step="0.05" data-k="musik" value="${e.musik}"></label>
         <label>Effekte <input type="range" min="0" max="1" step="0.05" data-k="effekte" value="${e.effekte}"></label>
         <label>Mausempfindlichkeit <input type="range" min="0.3" max="2.5" step="0.05" data-k="maus" value="${e.maus}"></label>
-        <label>Grafikqualität <select data-k="qualitaet"><option value="hoch">hoch</option><option value="mittel">mittel</option><option value="niedrig">niedrig</option></select></label>
+        <label>Grafik und Bildeffekte <select data-k="qualitaet"><option value="hoch">hoch: alle Effekte</option><option value="mittel">mittel: ohne Verschattung</option><option value="niedrig">niedrig: ohne Effekte</option></select></label>
         <label>Kopfwippen beim Gehen <input type="checkbox" data-k="kopfwippen" ${e.kopfwippen ? 'checked' : ''}></label>
         </div>
         <h3>Spielstand</h3>

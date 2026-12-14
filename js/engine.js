@@ -4,6 +4,7 @@ import * as THREE from '../vendor/three.module.js';
 import { spielerHand } from './figures.js';
 import { setAnisotropie, glow } from './textures.js';
 import { RoomEnvironment } from '../vendor/RoomEnvironment.js';
+import { Post } from './post.js';
 
 const _v = new THREE.Vector3(), _f = new THREE.Vector3(), _q = new THREE.Quaternion(), _e = new THREE.Euler(0, 0, 0, 'YXZ');
 
@@ -41,6 +42,8 @@ export class Engine {
     this.zauberLicht = null;
     this.partikel = [];
 
+    this.post = new Post(r, this.scene, this.camera);
+    this.post.setzeStufe(this.stufeFuer(store.s.einstellungen.qualitaet));
     this.resize();
     addEventListener('resize', () => this.resize());
     this.eingabe();
@@ -54,7 +57,9 @@ export class Engine {
     this.camera.aspect = w / h;
     this.camera.fov = w < h ? 78 : 70;
     this.camera.updateProjectionMatrix();
+    if (this.post) { this.post.setzeStufe(this.stufeFuer(q)); this.post.setSize(w, h); }
   }
+  stufeFuer(q) { return q === 'hoch' ? 'hoch' : q === 'mittel' ? 'mittel' : 'aus'; }
 
   // ------------------------------------------------------------------ Eingabe
   eingabe() {
@@ -126,6 +131,7 @@ export class Engine {
     const alt = this.scene;
     this.scene = new THREE.Scene();
     this.scene.add(this.camera);
+    this.post.setzeSzene(this.scene, this.camera); this.post.anwenden({});
     if (this.hand) this.camera.remove(this.hand.gr);
     alt.traverse((o) => {
       if (o.geometry && !o.geometry.userData?.geteilt) o.geometry.dispose();
@@ -141,6 +147,7 @@ export class Engine {
     const info = await modul.bauen(this, opts) || {};
     this.bodenArt = info.boden || 'holz';
     this.scene.environment = this.umgebung; this.scene.environmentIntensity = info.umgebung ?? 0.3;
+    this.post.setzeSzene(this.scene, this.camera); this.post.anwenden(info.post || {});
     this.hoehenFn = info.hoehe || null; this.spieler.bodenY = 0;
     if (info.start) {
       this.spieler.pos.set(info.start[0], 0, info.start[1]);
@@ -241,7 +248,7 @@ export class Engine {
       dt = Math.min(dt, 0.05);
       this.zeit += dt;
       this.update(dt);
-      this.renderer.render(this.scene, this.camera);
+      this.post.render(dt);
     };
     requestAnimationFrame(schleife);
   }

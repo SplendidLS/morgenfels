@@ -93,8 +93,8 @@ export function kerze(scene, x, y, z, { h = 0.14, r = 0.022, farbe = '#efe6d2' }
   const k = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 10), m(farbe, { rau: 0.5, emissive: '#ffb060', ei: 0.08 })); k.position.y = h / 2; g.add(k);
   const fl = new THREE.Sprite(new THREE.SpriteMaterial({ map: T.flamme(), color: 0xffffff, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
   fl.scale.set(0.035, 0.07, 1); fl.position.y = h + 0.03; g.add(fl);
-  const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: T.glow(), color: 0xffa040, transparent: true, opacity: 0.35, depthWrite: false, blending: THREE.AdditiveBlending }));
-  gl.scale.setScalar(0.25); gl.position.y = h + 0.03; g.add(gl);
+  const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: T.glow(), color: 0xffa040, transparent: true, opacity: 0.45, depthWrite: false, blending: THREE.AdditiveBlending }));
+  gl.scale.setScalar(0.32); gl.position.y = h + 0.03; g.add(gl);
   g.userData.flamme = fl; g.userData.glow = gl; g.userData.p = Math.random() * 10;
   return g;
 }

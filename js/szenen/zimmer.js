@@ -152,7 +152,7 @@ export async function bauen(E) {
   const hand = E.hand; if (hand) hand.gr.visible = false;
 
   ablauf(E, { eu, fluegel, fz }).catch((e) => console.error(e));
-  return { boden: 'holz', steuerbar: false };
+  return { boden: 'holz', steuerbar: false, umgebung: 0.1, post: { belichtung: 1.05, bloom: { staerke: 0.7, radius: 0.6, schwelle: 0.65 }, ao: { radius: 0.4, staerke: 1.0 }, farbe: { waerme: 0.05, schattenTon: [0.0, 0.01, 0.05], vignette: 0.45, kontrast: 1.1 } } };
 }
 
 async function ablauf(E, { eu, fluegel, fz }) {
