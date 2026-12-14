@@ -15,6 +15,10 @@
 - Zauberstabwerkstatt Holm: Persönlichkeitsquiz (die Werte werden für die spätere Hauseinteilung gespeichert), zwei missglückte Proben, der eigene Stab aus Holz, Kern, Länge und Biegsamkeit, danach Lichtzauber mit F.
 - Systeme: dauerhaftes Geld (Kronen, Taler, Heller), Inventar, Einkaufsliste mit automatischem Abhaken, Tagebuch, Beziehungen, Ziele, Spieluhr und Kalender, Einstellungen, Speichern mit Export und Import.
 
+## Figuren
+
+Die realistischen Figuren und Animationen stammen aus der Microsoft-Rocketbox-Bibliothek (MIT-Lizenz, siehe assets/LIZENZ-Rocketbox.txt). Umhänge, Hüte und Bärte werden im Spiel erzeugt und bewegen sich mit dem Skelett.
+
 ## Steuerung
 
 Maus (ins Bild klicken) zum Umsehen, W A S D zum Gehen, Umschalt zum Laufen, E zum Sprechen und Benutzen, Tab oder M für das Menü, L Einkaufsliste, I Inventar, J Tagebuch, F Licht am Zauberstab. Auf Touchgeräten: links ziehen zum Gehen, rechts ziehen zum Umsehen.
