@@ -1,6 +1,7 @@
 // Charaktererstellung mit Live-Vorschau der Figur.
 import * as THREE from '../../vendor/three.module.js';
-import { person, updatePerson, setzeAusdruck } from '../figures.js';
+import { avatar, updateAvatar, setzeAussehenMH } from '../avatar.js';
+import { FRISUREN } from '../mhkind.js';
 import { CHAR_OPTIONEN as O } from '../data.js';
 import * as B from '../bau.js';
 import * as T from '../textures.js';
@@ -46,23 +47,27 @@ export async function bauen(E) {
     gesicht: 'oval', nase: 1, mund: 1, sommersprossen: false, brille: false, groesse: 1.45, statur: 1, pulli: O.pulli[1],
   }, E.store.s.figur || {});
 
-  let fig = null, drehung = 0.3;
+  if (!FRISUREN[f.frisur]) f.frisur = f.frisur === 'dutt' ? 'pferdeschwanz' : 'lang';
+  let drehung = 0.3;
+  const fig = avatar('mh', { groesse: 1.45, aussehen: f });
+  fig.ausdruck = 'freude';
+  E.testFigur = { fig, f, setze: (o) => { Object.assign(f, o); setzeAussehenMH(fig, f); } };
+  sc.add(fig.root);
+  const blick = new THREE.Vector3(E.camera.position.x, E.camera.position.y, E.camera.position.z);
+  fig.blickZiel = blick;
+  const groesseSetzen = () => fig.root.scale.setScalar(f.groesse / 1.45);
+  groesseSetzen();
+  let warte = null;
   const baueFigur = () => {
-    if (fig) { sc.remove(fig.root); }
-    fig = person({
-      haut: f.haut, haar: f.haar, augen: f.augen, frisur: f.frisur, gesicht: f.gesicht, nase: f.nase, mund: f.mund,
-      sommersprossen: f.sommersprossen, brille: f.brille, groesse: f.groesse, statur: f.statur, kind: true, pulli: f.pulli, hose: '#2a2a30',
-    });
-    fig.root.rotation.y = drehung; sc.add(fig.root);
-    setzeAusdruck(fig, 'freude');
+    // Aenderungen sammeln und gebuendelt anwenden
+    if (warte) return;
+    warte = requestAnimationFrame(() => { warte = null; if (fig.bereit) setzeAussehenMH(fig, f); });
   };
-  baueFigur();
-  const blick = new THREE.Vector3(0, 1.3, 3);
   E.jedenFrame((dt, t) => {
     B.flackern(kerzen, t); B.flackerLicht(kl, 3, t);
     if (!ziehen) drehung += dt * 0.12;
     fig.root.rotation.y = Math.sin(drehung) * 0.7;
-    updatePerson(fig, dt, t, blick);
+    updateAvatar(fig, dt, t, blick);
   });
 
   // Figur per Ziehen drehen
@@ -88,7 +93,7 @@ export async function bauen(E) {
     <div class="reihe"><span>Augenfarbe</span>${sw('augen', O.augen)}</div>
     <div class="reihe"><span>Nase</span>${chips('nase', [[0.8, 'klein'], [1, 'mittel'], [1.25, 'markant']])}</div>
     <div class="reihe"><span>Mund</span>${chips('mund', [[0.85, 'schmal'], [1, 'mittel'], [1.2, 'breit']])}</div>
-    <div class="reihe"><span>Frisur</span>${chips('frisur', O.frisur.map((v) => [v, O.frisurNamen[v]]))}</div>
+    <div class="reihe"><span>Frisur</span>${chips('frisur', Object.entries(FRISUREN).map(([v, d]) => [v, d.name]))}</div>
     <div class="reihe"><span>Haarfarbe</span>${sw('haar', O.haar)}</div>
     <div class="reihe"><span>Extras</span>${chips('sommersprossen', [[false, 'keine Sommersprossen'], [true, 'Sommersprossen']])}<div style="height:6px"></div>${chips('brille', [[false, 'ohne Brille'], [true, 'Brille']])}</div>
     <div class="reihe"><span>Größe: <b id="gr">${Math.round(f.groesse * 100)} cm</b></span><input type="range" min="1.32" max="1.6" step="0.01" id="groesse" value="${f.groesse}"></div>
@@ -105,7 +110,7 @@ export async function bauen(E) {
       setze(grp.dataset.k, v);
     });
   });
-  p.querySelector('#groesse').oninput = (e) => { f.groesse = +e.target.value; p.querySelector('#gr').textContent = Math.round(f.groesse * 100) + ' cm'; baueFigur(); };
+  p.querySelector('#groesse').oninput = (e) => { f.groesse = +e.target.value; p.querySelector('#gr').textContent = Math.round(f.groesse * 100) + ' cm'; groesseSetzen(); };
   E.ui.hudZeigen(false);
 
   return new Promise((res) => {

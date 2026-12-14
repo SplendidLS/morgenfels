@@ -220,8 +220,8 @@ export const CHAR_OPTIONEN = {
   haut: ['#f6dcc6', '#eccbb0', '#dcae8a', '#c99470', '#a8734f', '#8a5a3c', '#6b4330', '#4b2e21'],
   haar: ['#1c1410', '#3b2516', '#6a4226', '#9b6b3c', '#c99a5b', '#e2c88e', '#a33b1f', '#d8d4cc'],
   augen: ['#5a3b22', '#7a5a2c', '#3f6e3a', '#4a7aa3', '#7aa3c4', '#6f7376'],
-  frisur: ['kurz', 'seitenscheitel', 'locken', 'lang', 'zopf', 'dutt'],
-  frisurNamen: { kurz: 'Kurz', seitenscheitel: 'Seitenscheitel', locken: 'Locken', lang: 'Lang offen', zopf: 'Zopf', dutt: 'Dutt' },
+  frisur: ['kurz', 'seitenscheitel', 'strubbelig', 'locken', 'bob', 'pony', 'lang', 'zopf', 'pferdeschwanz'],
+  frisurNamen: { kurz: 'Kurz', seitenscheitel: 'Seitenscheitel', strubbelig: 'Strubbelig', locken: 'Locken', bob: 'Bob', pony: 'Pony', lang: 'Lang offen', zopf: 'Zopf', pferdeschwanz: 'Pferdeschwanz', dutt: 'Dutt' },
   pulli: ['#7d1f22', '#24406b', '#2f5a3a', '#6b5a2a', '#4b3a5f', '#3a3a3a', '#a8642f', '#d9d2c2'],
 };
 

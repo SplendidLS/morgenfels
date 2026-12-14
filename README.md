@@ -19,6 +19,8 @@
 
 Die realistischen Figuren und Animationen stammen aus der Microsoft-Rocketbox-Bibliothek (MIT-Lizenz, siehe assets/LIZENZ-Rocketbox.txt). Umhänge, Hüte und Bärte werden im Spiel erzeugt und bewegen sich mit dem Skelett.
 
+Die Kinder (deine Spielfigur, Clara und die Mitschüler) sind MakeHuman-Figuren (Grundmodell, Formen, Haut, Haare, Augen und Kleidung unter CC0, makehumancommunity.org). Sie sitzen auf demselben Skelett wie die Rocketbox-Figuren und nutzen deren Animationen. Gesichtsform, Nase, Mund, Statur, Mimik und Blinzeln laufen über Morph-Targets. Die Werkzeuge zum Neubauen liegen in tools/mhkind (Blender mit MPFB, siehe dort).
+
 ## Steuerung
 
 Maus (ins Bild klicken) zum Umsehen, W A S D zum Gehen, Umschalt zum Laufen, E zum Sprechen und Benutzen, Tab oder M für das Menü, L Einkaufsliste, I Inventar, J Tagebuch, F Licht am Zauberstab. Auf Touchgeräten: links ziehen zum Gehen, rechts ziehen zum Umsehen.

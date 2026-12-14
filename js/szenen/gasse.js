@@ -188,7 +188,7 @@ export async function bauen(E, opts = {}) {
     npc(E, {
       id: 'clara', name: 'Clara Wendt', rolle: 'auch neu an der Akademie', beschreibung: 'Clara',
       pos: [t.fenster.x + t.normal.x * 1.2, t.fenster.z + t.normal.z * 1.2 - 1.2], ry: Math.atan2(-t.normal.x, -t.normal.z) + 0.6,
-      avatar: 'kf01', av: { umhang: { farbe: '#2f5a3a', akzent: '#c8b870' } }, aussehen: { kind: true, haut: '#f0d0b8', haar: '#a33b1f', frisur: 'zopf', pulli: '#2f5a3a', hose: '#3a3a44', groesse: 1.42, sommersprossen: true, augen: '#3f6e3a' },
+      avatar: 'mh', av: { umhang: { farbe: '#2f5a3a', akzent: '#c8b870' }, aussehen: { geschlecht: 'w', haut: '#f0d0b8', haar: '#a33b1f', frisur: 'zopf', augen: '#3f6e3a', sommersprossen: true, gesicht: 'schmal', nase: 0.8, mund: 1, statur: 0.94, pulli: '#2f5a3a' } }, aussehen: { kind: true, haut: '#f0d0b8', haar: '#a33b1f', frisur: 'zopf', pulli: '#2f5a3a', hose: '#3a3a44', groesse: 1.42, sommersprossen: true, augen: '#3f6e3a' },
       gespraech: async (c) => {
         const f = c.f, ich = c.figur;
         if (f.merk.freunde) {

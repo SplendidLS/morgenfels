@@ -4,6 +4,8 @@
 import * as THREE from '../vendor/three.module.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+import { ladeMHModell, kleideMH, updateMHGesicht, mhInfo } from './mhkind.js';
+export { setzeAussehenMH } from './mhkind.js';
 
 const loader = new GLTFLoader();
 const texLoader = new THREE.TextureLoader();
@@ -25,6 +27,7 @@ function tex(pfad, farbe = true) {
 }
 
 async function ladeModell(id) {
+  if (id === 'mh') return ladeMHModell();
   if (!modellCache.has(id)) {
     modellCache.set(id, (async () => {
       const basis = `assets/figuren/${id}/`;
@@ -55,8 +58,8 @@ async function ladeModell(id) {
   return modellCache.get(id);
 }
 
-async function ladeClip(name, ohneWurzel = false, faktor = 1) {
-  const key = name + (ohneWurzel ? ':fest' : '') + ':' + faktor;
+async function ladeClip(name, ohneWurzel = false, faktor = 1, mhHoehe = 0) {
+  const key = name + (ohneWurzel ? ':fest' : '') + ':' + faktor + ':' + mhHoehe;
   if (!clipCache.has(key)) {
     clipCache.set(key, (async () => {
       const g = await loader.loadAsync(`assets/anim/${name}.glb`);
@@ -72,6 +75,14 @@ async function ladeClip(name, ohneWurzel = false, faktor = 1) {
           for (let i = 0; i < v.length; i += 3) { v[i] = x0; v[i + 2] = z0; }
           clip.tracks.push(new THREE.VectorKeyframeTrack('Bip01.position', pos.times, v));
         }
+      }
+      if (mhHoehe) {
+        // MakeHuman-Kinder: eigene Knochenlaengen behalten (nur Rotationen und die Hueftposition uebernehmen),
+        // Hueftposition auf die Koerpergroesse umrechnen
+        const pos = clip.tracks.find((t) => t.name === 'Bip01.position');
+        faktor = pos ? mhHoehe / pos.values[1] : 1;
+        clip.tracks = clip.tracks.filter((t) => !t.name.endsWith('.position') || t.name === 'Bip01.position' || t.name === 'Bip01_Pelvis.position');
+        clip.tracks = clip.tracks.filter((t) => t.name !== 'Bip01_Pelvis.position');
       }
       if (faktor !== 1) {
         // Kinder: Hueftposition der Erwachsenen-Animation auf die Koerpergroesse umrechnen
@@ -325,8 +336,12 @@ export function avatar(id, opts = {}) {
   (async () => {
     const vorlage = await ladeModell(id);
     const m = SkeletonUtils.clone(vorlage);
+    const mh = id === 'mh';
+    let mhI = null;
+    if (mh) { mhI = await mhInfo(); a.mh = true; await kleideMH(a, m, opts.aussehen); }
     m.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(m);
+    if (mh) { box.min.y = 0; box.max.y = mhI.groesse; }
     const h = box.max.y - box.min.y || 1;
     let info = null;
     if (opts.umhang) info = baueUmhang(m, { ...opts.umhang, sitzt: opts.sitzt || opts.hocker });
@@ -345,11 +360,12 @@ export function avatar(id, opts = {}) {
       mwL: K.Bip01_LMouthCorner, mwR: K.Bip01_RMouthCorner,
     };
     a.lidStart = {};
-    for (const k of ['lidOL', 'lidOR', 'mwL', 'mwR']) if (a.knochen[k]) a.lidStart[k] = a.knochen[k].position.clone();
+    if (!mh) for (const k of ['lidOL', 'lidOR', 'mwL', 'mwR']) if (a.knochen[k]) a.lidStart[k] = a.knochen[k].position.clone();
     const kind = id[0] === 'k';
-    const satz = ANIM[(id[0] === 'f' || id.startsWith('kf')) ? 'f' : 'm'];
+    const weiblich = id[0] === 'f' || id.startsWith('kf') || (mh && opts.aussehen?.geschlecht === 'w');
+    const satz = ANIM[weiblich ? 'f' : 'm'];
     const namen = ['stehen', 'umsehen', 'reden', 'reden2', 'gehen', 'sitzen', 'sitzReden', 'hocker'];
-    const clips = await Promise.all(namen.map((n) => ladeClip(satz[n], n === 'gehen', kind ? 0.76 : 1)));
+    const clips = await Promise.all(namen.map((n) => ladeClip(satz[n], n === 'gehen', kind ? 0.76 : 1, mh ? mhI.bip01Hoehe : 0)));
     a.aktionen = {};
     namen.forEach((n, i) => { a.aktionen[n] = a.mixer.clipAction(clips[i]); });
     for (const act of Object.values(a.aktionen)) act.time = Math.random() * act.getClip().duration;
@@ -396,13 +412,14 @@ export function updateAvatar(a, dt, t, spielerPos) {
   a.mixer.update(dt);
 
   const k = a.knochen;
-  if (k.kiefer) {
+  if (a.mh) updateMHGesicht(a, dt);
+  else if (k.kiefer) {
     const off = a.redet ? Math.max(0, Math.sin(a.phase * 14) * 0.5 + Math.sin(a.phase * 23) * 0.5) : 0;
     a.kieferOffen = (a.kieferOffen || 0) + (off - (a.kieferOffen || 0)) * Math.min(1, dt * 18);
     k.kiefer.rotateZ(a.kieferOffen * 0.16);
   }
   // Blinzeln ueber die Lidknochen
-  a.blinzelIn -= dt;
+  if (!a.mh) a.blinzelIn -= dt;
   if (a.blinzelIn <= 0) { a.blinzelT = 0.14; a.blinzelIn = 2 + Math.random() * 4; }
   if (a.blinzelT > 0) a.blinzelT -= dt;
   const zu = a.blinzelT > 0 ? Math.sin((a.blinzelT / 0.14) * Math.PI) : 0;
