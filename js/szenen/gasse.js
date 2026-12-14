@@ -3,7 +3,8 @@ import * as THREE from '../../vendor/three.module.js';
 import * as B from '../bau.js';
 import * as T from '../textures.js';
 import { npc, hintergrundGespraech } from '../npc.js';
-import { person, updatePerson, gehe, eule, updateEule } from '../figures.js';
+import { gehe, eule, updateEule } from '../figures.js';
+import { mensch, updateMensch } from '../mensch.js';
 import { LADEN, ITEMS, fmtGeld, K } from '../data.js';
 
 export const id = 'gasse';
@@ -126,7 +127,7 @@ export async function bauen(E, opts = {}) {
   for (let i = 0; i < 6; i++) { const r = new THREE.Sprite(new THREE.SpriteMaterial({ map: T.glow(), color: 0xcfc8c0, transparent: true, opacity: 0.25, depthWrite: false })); r.userData.p = i / 6; sc.add(r); rauch.push(r); }
   npc(E, {
     id: 'maronen', name: 'Bertl', rolle: 'Maronenverkäufer', beschreibung: 'der Maronenverkäufer',
-    pos: [-2.6, -26.3], ry: Math.PI, aussehen: { haut: '#d8a888', haar: '#3b2516', frisur: 'kurz', bart: '#3b2516', pulli: '#6a5a2a', hose: '#3a2a1a', groesse: 1.7, statur: 1.1, hut: true, hutFarbe: '#3a3028' },
+    pos: [-2.6, -26.3], ry: Math.PI, avatar: 'm12', av: { umhang: { farbe: '#6a5a2a', akzent: '#3a3028' }, hut: '#3a3028' }, aussehen: { haut: '#d8a888', haar: '#3b2516', frisur: 'kurz', bart: '#3b2516', pulli: '#6a5a2a', hose: '#3a2a1a', groesse: 1.7, statur: 1.1, hut: true, hutFarbe: '#3a3028' },
     gespraech: async (c) => {
       c.vorgestellt();
       const k = await c.sag('Heiße Maronen! Frisch aus dem Feuer! Eine Tüte für einen Taler, und die erste ist für Erstklässler umsonst.', ['Eine Tüte, bitte.', 'Nein danke.']);
@@ -146,9 +147,10 @@ export async function bauen(E, opts = {}) {
   const haare = ['#1c1410', '#3b2516', '#6a4226', '#c99a5b', '#d8d4cc', '#a33b1f', '#9b6b3c'];
   const haeute = ['#f6dcc6', '#eccbb0', '#dcae8a', '#c99470', '#a8734f', '#8a5a3c', '#6b4330'];
   const R = (a) => a[(Math.random() * a.length) | 0];
-  for (let i = 0; i < 18; i++) {
-    const kind = i % 5 === 0;
-    const p = person({ haut: R(haeute), haar: R(haare), frisur: R(['kurz', 'lang', 'zopf', 'dutt', 'locken', 'seitenscheitel', 'glatze']), robe: R(kleider), hut: Math.random() < 0.45, hutFarbe: R(kleider), groesse: kind ? 1.3 + Math.random() * 0.2 : 1.6 + Math.random() * 0.3, kind, bart: !kind && Math.random() < 0.25 ? R(haare) : null, brille: Math.random() < 0.2, statur: 0.9 + Math.random() * 0.25, pulli: kind ? R(kleider) : null });
+  const anzahlPassanten = st.s.einstellungen.qualitaet === 'hoch' ? 12 : 6;
+  for (let i = 0; i < anzahlPassanten; i++) {
+    const kind = i % 6 === 5;
+    const p = mensch({ haut: R(haeute), haar: R(haare), frisur: R(['kurz', 'lang', 'zopf', 'dutt', 'locken', 'seitenscheitel', 'glatze']), robe: R(kleider), hut: Math.random() < 0.45, hutFarbe: R(kleider), groesse: kind ? 1.3 + Math.random() * 0.2 : 1.6 + Math.random() * 0.3, kind, bart: !kind && Math.random() < 0.25 ? R(haare) : null, brille: Math.random() < 0.2, statur: 0.9 + Math.random() * 0.25, pulli: kind ? R(kleider) : null });
     const z = -4 - Math.random() * 54, x = (Math.random() - 0.5) * 5;
     p.root.position.set(x, 0, z); sc.add(p.root);
     const weg = [];
@@ -161,14 +163,14 @@ export async function bauen(E, opts = {}) {
   const steher = [];
   const vorFenster = (laden, dx, kind = false) => {
     const t = tueren[laden]; if (!t) return;
-    const p = person({ haut: R(haeute), haar: R(haare), frisur: R(['kurz', 'zopf', 'locken']), robe: R(kleider), kind, pulli: kind ? R(kleider) : null, groesse: kind ? 1.35 : 1.7 });
+    const p = mensch({ haut: R(haeute), haar: R(haare), frisur: R(['kurz', 'zopf', 'locken']), robe: R(kleider), kind, pulli: kind ? R(kleider) : null, groesse: kind ? 1.35 : 1.7 });
     p.root.position.set(t.fenster.x + t.normal.x * 0.9 + dx * t.normal.z, 0, t.fenster.z + t.normal.z * 0.9 - dx * t.normal.x);
     p.root.rotation.y = Math.atan2(-t.normal.x, -t.normal.z); p.blickZiel = t.fenster.clone(); p.blickZiel.y = 1.3;
     sc.add(p.root); steher.push(p);
   };
   vorFenster('scherzladen', 0.3, true); vorFenster('scherzladen', -0.4, true); vorFenster('tierhandlung', 0.2); vorFenster('buchhandlung', -0.3);
-  const plauderA = person({ haut: '#e8c0a0', haar: '#6a4226', frisur: 'dutt', robe: '#5a2a4a', hut: true, groesse: 1.66 });
-  const plauderB = person({ haut: '#a8734f', haar: '#1c1410', frisur: 'kurz', robe: '#2a4a3a', groesse: 1.78, bart: '#1c1410' });
+  const plauderA = mensch({ haut: '#e8c0a0', haar: '#6a4226', frisur: 'dutt', robe: '#5a2a4a', hut: true, groesse: 1.66 });
+  const plauderB = mensch({ haut: '#a8734f', haar: '#1c1410', frisur: 'kurz', robe: '#2a4a3a', groesse: 1.78, bart: '#1c1410' });
   plauderA.root.position.set(2.2, 0, -33); plauderA.root.rotation.y = -Math.PI / 2;
   plauderB.root.position.set(1.4, 0, -33); plauderB.root.rotation.y = Math.PI / 2;
   sc.add(plauderA.root, plauderB.root); steher.push(plauderA, plauderB);
@@ -186,7 +188,7 @@ export async function bauen(E, opts = {}) {
     npc(E, {
       id: 'clara', name: 'Clara Wendt', rolle: 'auch neu an der Akademie', beschreibung: 'Clara',
       pos: [t.fenster.x + t.normal.x * 1.2, t.fenster.z + t.normal.z * 1.2 - 1.2], ry: Math.atan2(-t.normal.x, -t.normal.z) + 0.6,
-      aussehen: { kind: true, haut: '#f0d0b8', haar: '#a33b1f', frisur: 'zopf', pulli: '#2f5a3a', hose: '#3a3a44', groesse: 1.42, sommersprossen: true, augen: '#3f6e3a' },
+      avatar: 'kf01', av: { umhang: { farbe: '#2f5a3a', akzent: '#c8b870' } }, aussehen: { kind: true, haut: '#f0d0b8', haar: '#a33b1f', frisur: 'zopf', pulli: '#2f5a3a', hose: '#3a3a44', groesse: 1.42, sommersprossen: true, augen: '#3f6e3a' },
       gespraech: async (c) => {
         const f = c.f, ich = c.figur;
         if (f.merk.freunde) {
@@ -212,7 +214,7 @@ export async function bauen(E, opts = {}) {
   // Lorenz am Brunnen
   npc(E, {
     id: 'lorenz', name: 'Lorenz Weidenbusch', rolle: 'Archivar der Akademie', beschreibung: 'Lorenz',
-    pos: [1.9, -48.3], ry: Math.PI * 0.8, pose: 'stehen',
+    pos: [1.9, -48.3], ry: Math.PI * 0.8, pose: 'stehen', avatar: 'm03', av: { umhang: { farbe: '#2f4a3a', akzent: '#c9a35a' }, hut: '#24382c' },
     aussehen: { haut: '#e8c0a0', haar: '#b8b0a4', frisur: 'kurz', bart: '#c8c0b4', robe: '#2f4a3a', akzent: '#c9a35a', hut: true, hutFarbe: '#24382c', groesse: 1.95, brille: true },
     gespraech: (c) => gesprLorenzBrunnen(c, E),
   });
@@ -242,8 +244,8 @@ export async function bauen(E, opts = {}) {
     // Schatten folgen dem Spieler
     _p.set(sp.x, 0, sp.z - 6);
     sonne.position.copy(_p).add(sonnenRichtung); sonne.target.position.copy(_p);
-    for (const p of passanten) updatePerson(p, dt, t, sp);
-    for (const p of steher) updatePerson(p, dt, t, p.blickZiel ? null : sp);
+    for (const p of passanten) updateMensch(p, dt, t, sp);
+    for (const p of steher) updateMensch(p, dt, t, p.blickZiel ? null : sp);
     for (const l of lichter) { const u = l.userData; l.position.set(u.x + Math.sin(t * 0.3 + u.p) * 0.6, u.y + Math.sin(t * 0.7 + u.p) * 0.3, u.z + Math.cos(t * 0.25 + u.p) * 0.6); }
     for (const r of rauch) { const k = (r.userData.p + t * 0.15) % 1; r.position.set(-2.4 + Math.sin(k * 6 + t) * 0.15 * k, 1.5 + k * 2.2, -27 + k * 0.3); r.material.opacity = 0.28 * (1 - k); r.scale.setScalar(0.3 + k * 1.2); }
     for (const s of wasserStrahl) s.scale.y = 1 + Math.sin(t * 9 + s.position.x * 5) * 0.04;
@@ -447,10 +449,10 @@ function bank(E, sc) {
   inschrift.position.set(0, 9.0, z0 - 1.58); sc.add(inschrift);
   // Waechter
   for (const s of [-1, 1]) {
-    const p = person({ zwerg: true, groesse: 1.15, haut: '#d8a888', haar: '#6a4a2a', bart: '#6a4a2a', frisur: 'kurz', robe: '#4a2a1a', akzent: '#c9a35a', hut: false, statur: 1.2 });
+    const p = mensch({ zwerg: true, groesse: 1.15, haut: '#d8a888', haar: '#6a4a2a', bart: '#6a4a2a', frisur: 'kurz', robe: '#4a2a1a', akzent: '#c9a35a', hut: false, statur: 1.2 });
     p.root.position.set(s * 2.1, 0.72, z0 - 2.0); sc.add(p.root);
     const hell = new THREE.Mesh(new THREE.ConeGeometry(0.03, 2.0, 6), B.m('#8a8a8a', { metall: 0.8, rau: 0.3 })); hell.position.set(s * 0.32, 1.0, 0.1); p.root.add(hell);
-    E.jedenFrame((dt, t, sp) => updatePerson(p, dt, t, sp));
+    E.jedenFrame((dt, t, sp) => updateMensch(p, dt, t, sp));
   }
   E.box(-8.2, 8.2, z0 - 12, z0 - 2.6);
   E.box(-20, -8, z0 - 12, z0 + 2); E.box(8, 20, z0 - 12, z0 + 2);

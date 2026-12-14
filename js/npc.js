@@ -1,14 +1,16 @@
 // Hilfen fuer Nichtspielerfiguren: Platzieren, Ansprechen, Erinnerung, Beziehung.
 import * as THREE from '../vendor/three.module.js';
 import { person, updatePerson, setzeAusdruck } from './figures.js';
+import { avatar, updateAvatar } from './avatar.js';
 
 export function npc(E, def) {
-  const p = person(def.aussehen || {});
+  const p = def.avatar ? avatar(def.avatar, { groesse: def.aussehen?.groesse || 1.75, ...(def.av || {}) }) : person(def.aussehen || {});
   const y = def.y || 0;
   p.root.position.set(def.pos[0], y, def.pos[1]);
   p.root.rotation.y = def.ry || 0;
   p.pose = def.pose || 'stehen';
   p.def = def;
+  (E.npcs ||= []).push(p);
   E.scene.add(p.root);
   if (def.ausdruck) setzeAusdruck(p, def.ausdruck);
   const kopf = new THREE.Vector3();
@@ -19,7 +21,7 @@ export function npc(E, def) {
     bedingung: () => (def.bedingung ? def.bedingung() : true),
   }) : null;
   E.jedenFrame((dt, t, spPos) => {
-    updatePerson(p, dt, t, spPos);
+    if (p.istAvatar) updateAvatar(p, dt, t, spPos); else updatePerson(p, dt, t, spPos);
     if (it) { p.kopf.getWorldPosition(kopf); it.pos.copy(kopf); it.pos.y -= 0.15; }
   });
   return p;

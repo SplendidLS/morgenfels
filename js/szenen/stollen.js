@@ -2,7 +2,8 @@
 import * as THREE from '../../vendor/three.module.js';
 import * as B from '../bau.js';
 import * as T from '../textures.js';
-import { person, updatePerson, setzeAusdruck } from '../figures.js';
+import { setzeAusdruck } from '../figures.js';
+import { mensch, updateMensch } from '../mensch.js';
 import { fmtGeld, HELLER_PRO_TALER, START } from '../data.js';
 
 export const id = 'stollen';
@@ -132,14 +133,14 @@ export async function bauen(E) {
   const laterne = new THREE.PointLight('#ffb060', 22, 16, 1.5); laterne.position.set(0, 1.9, -0.2); laterne.castShadow = true; laterne.shadow.mapSize.set(512, 512); lore.add(laterne);
   const latM = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.22, 0.15), B.m('#ffe0a0', { emissive: '#ffb060', ei: 2 })); latM.position.set(0.45, 1.25, -1.05); lore.add(latM);
   const stange = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.5, 6), lm); stange.position.set(0.45, 1.0, -1.05); lore.add(stange);
-  const griesgram = person({ zwerg: true, groesse: 1.15, haut: '#c99470', haar: '#5a5a5a', bart: '#8a8a8a', frisur: 'glatze', robe: '#3a2a1a', akzent: '#c9a35a', sitzt: true, nase: 1.35 });
+  const griesgram = mensch({ zwerg: true, groesse: 1.15, haut: '#c99470', haar: '#5a5a5a', bart: '#8a8a8a', frisur: 'glatze', robe: '#3a2a1a', akzent: '#c9a35a', sitzt: true, nase: 1.35 });
   griesgram.root.position.set(0, 0.25, -0.7); griesgram.root.rotation.y = Math.PI; griesgram.pose = 'sitzen'; lore.add(griesgram.root);
   setzeAusdruck(griesgram, 'skeptisch');
   sc.add(new THREE.HemisphereLight('#3a3028', '#0a0806', 0.25));
 
   E.jedenFrame((dt, t, sp) => {
     B.flackern(fackeln, t);
-    updatePerson(griesgram, dt, t, null);
+    updateMensch(griesgram, dt, t, null);
     fall.material.opacity = 0.3 + Math.sin(t * 5) * 0.04;
   });
   A.musik('stollen'); A.ambiente(['rumpeln', 'hoehle']);

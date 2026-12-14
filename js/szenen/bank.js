@@ -3,7 +3,7 @@ import * as THREE from '../../vendor/three.module.js';
 import * as B from '../bau.js';
 import * as T from '../textures.js';
 import { npc } from '../npc.js';
-import { person, updatePerson } from '../figures.js';
+import { mensch, updateMensch } from '../mensch.js';
 import { fmtGeld, HELLER_PRO_TALER, START } from '../data.js';
 
 export const id = 'bank';
@@ -37,16 +37,16 @@ export async function bauen(E, opts = {}) {
   const schreiber = [];
   for (let i = 0; i < 5; i++) {
     const x = -4.8 + i * 2.4; if (Math.abs(x) < 0.5) continue;
-    const z = person({ zwerg: true, groesse: 1.15, haut: ['#d8a888', '#c99470', '#e8c0a0'][i % 3], haar: ['#3b2516', '#8a5a3a', '#d8d4cc', '#1c1410'][i % 4], bart: ['#3b2516', '#8a5a3a', '#d8d4cc', '#1c1410'][i % 4], frisur: 'glatze', robe: '#3a2a4a', akzent: '#c9a35a', brille: i % 2 === 0, sitzt: true });
-    z.root.position.set(x, 0.9, -9.8); z.pose = 'schreiben'; sc.add(z.root); schreiber.push(z);
+    const z = mensch({ zwerg: true, groesse: 1.15, haut: ['#d8a888', '#c99470', '#e8c0a0'][i % 3], haar: ['#3b2516', '#8a5a3a', '#d8d4cc', '#1c1410'][i % 4], bart: ['#3b2516', '#8a5a3a', '#d8d4cc', '#1c1410'][i % 4], frisur: 'glatze', robe: '#3a2a4a', akzent: '#c9a35a', brille: i % 2 === 0, sitzt: true });
+    z.root.position.set(x, 0.75, -9.8); z.pose = 'schreiben'; sc.add(z.root); schreiber.push(z);
     B.quader(sc, 0.5, 0.04, 0.35, B.m('#efe3c4', { rau: 0.9 }), x, 1.5, -9.05);
     const feder = new THREE.Mesh(new THREE.ConeGeometry(0.01, 0.25, 5), B.m('#e8e8e8')); feder.position.set(x + 0.15, 1.6, -9.1); feder.rotation.z = -0.4; sc.add(feder);
     B.quader(sc, 0.25, 0.3, 0.12, B.m('#c8a040', { metall: 0.8, rau: 0.35 }), x - 0.3, 1.63, -9.0); // Muenzwaage
   }
   const bodo = npc(E, {
     id: 'bodo', name: 'Bodo Eisenbart', rolle: 'Schalterzwerg', beschreibung: 'der Zwerg am mittleren Schalter',
-    pos: [0, -9.8], y: 0.9, ry: 0, pose: 'schreiben', ausdruck: 'skeptisch',
-    aussehen: { zwerg: true, groesse: 1.15, haut: '#d8a888', haar: '#8a3b1f', bart: '#8a3b1f', frisur: 'glatze', robe: '#2a3a2a', akzent: '#c9a35a', brille: true, sitzt: true, nase: 1.3 },
+    pos: [0, -9.8], y: 0.75, ry: 0, pose: 'schreiben', ausdruck: 'skeptisch', avatar: 'm05', av: { sitzt: true, breite: 1.35, bart: '#8a3b1f', langerBart: true, umhang: { farbe: '#2a3a2a', akzent: '#c9a35a' } },
+    aussehen: { zwerg: true, groesse: 1.2, haut: '#d8a888', haar: '#8a3b1f', bart: '#8a3b1f', frisur: 'glatze', robe: '#2a3a2a', akzent: '#c9a35a', brille: true, sitzt: true, nase: 1.3 },
     gespraech: (c) => gesprBodo(c, E),
     radius: 2.4,
   });
@@ -67,14 +67,14 @@ export async function bauen(E, opts = {}) {
   B.quader(sc, 3, 4.5, 0.2, B.m('#8a6a3a', { metall: 0.85, rau: 0.35 }), 0, 2.25, 0.9);
   E.interaktion({ pos: [0, 1.4, 0.4], radius: 2, text: 'Zurück in die Laternengasse', aktion: () => { A.spiel('tuer'); E.spieler.steuerbar = false; E.wechsel('gasse', { von: 'bank' }); } });
   // Wartende Kundschaft
-  const kunde = person({ haut: '#eccbb0', haar: '#d8d4cc', frisur: 'dutt', robe: '#4a2a3a', hut: true, groesse: 1.6 });
+  const kunde = mensch({ haut: '#eccbb0', haar: '#d8d4cc', frisur: 'dutt', robe: '#4a2a3a', hut: true, groesse: 1.6 });
   kunde.root.position.set(-4.8, 0, -7.8); kunde.root.rotation.y = Math.PI; sc.add(kunde.root);
   E.boxUm(-4.8, -7.8, 0.5, 0.5);
 
   E.jedenFrame((dt, t, sp) => {
     B.flackern(kerzen, t);
-    for (const z of schreiber) updatePerson(z, dt, t, sp);
-    updatePerson(kunde, dt, t, sp);
+    for (const z of schreiber) updateMensch(z, dt, t, sp);
+    updateMensch(kunde, dt, t, sp);
   });
   A.musik('bank'); A.ambiente(['uhr']);
   ui.hudZeigen(true);

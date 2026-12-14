@@ -236,6 +236,7 @@ function frisur(kopf, art, m, fs) {
 
 export function setzeAusdruck(p, art) {
   p.ausdruck = art;
+  if (!p.brauen) return;
   const [bl, br] = p.brauen;
   bl.position.y = br.position.y = 0.045; bl.rotation.z = 0.08; br.rotation.z = -0.08;
   p.lippe.rotation.z = Math.PI; p.lippe.scale.y = 0.45; p.lippe.position.y = 0.006;

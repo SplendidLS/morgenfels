@@ -157,33 +157,33 @@ export async function bauen(E, opts = {}) {
   void tagesZeit;
   const docke = npc(E, {
     id: 'docke', name: 'Fridolin Docke', rolle: 'Wirt der Silbernen Laterne', beschreibung: 'der Wirt',
-    pos: [-6.1, -0.5], ry: Math.PI / 2, pose: 'theke',
+    pos: [-6.1, -0.5], ry: Math.PI / 2, pose: 'theke', avatar: 'm14', av: { umhang: { farbe: '#5a4636', akzent: '#d8d0b8' } },
     aussehen: { haut: '#e8b898', haar: '#8a5a3a', frisur: 'glatze', bart: '#7a4a2a', robe: '#5a4a3a', akzent: '#d8d0b8', groesse: 1.72, statur: 1.2, gesicht: 'rund', nase: 1.25 },
     gespraech: gesprWirt,
   });
   const uhl = npc(E, {
     id: 'uhl', name: 'Margarethe Uhl', rolle: 'Kräuterhexe', beschreibung: 'die alte Hexe mit dem Strickzeug',
-    pos: [2, -3.5], ry: 0, pose: 'sitzen', aussehen: { sitzt: true, haut: '#e8c8b0', haar: '#d8d4cc', frisur: 'dutt', robe: '#3a4a2a', akzent: '#8a6a3a', hut: true, hutFarbe: '#2a3a1e', groesse: 1.6, brille: true, gesicht: 'schmal', nase: 1.2 },
+    pos: [2, -3.55], ry: 0, pose: 'sitzen', avatar: 'f14', av: { sitzt: true, umhang: { farbe: '#3a4a2a', akzent: '#8a6a3a' }, hut: '#2a3a1e' }, aussehen: { sitzt: true, haut: '#e8c8b0', haar: '#d8d4cc', frisur: 'dutt', robe: '#3a4a2a', akzent: '#8a6a3a', hut: true, hutFarbe: '#2a3a1e', groesse: 1.6, brille: true, gesicht: 'schmal', nase: 1.2 },
     gespraech: gesprUhl,
   });
   const clara = npc(E, {
-    id: 'clara', name: 'Clara Wendt', rolle: 'auch neu an der Akademie', beschreibung: 'das Mädchen mit dem Zopf', nameErstNachVorstellung: true,
-    pos: [-1.7, 1.5], ry: Math.PI / 2, pose: 'sitzen', aussehen: { sitzt: true, kind: true, haut: '#f0d0b8', haar: '#a33b1f', frisur: 'zopf', pulli: '#2f5a3a', hose: '#3a3a44', groesse: 1.42, sommersprossen: true, augen: '#3f6e3a' },
+    id: 'clara', name: 'Clara Wendt', rolle: 'auch neu an der Akademie', beschreibung: 'das blonde Mädchen', nameErstNachVorstellung: true,
+    pos: [-1.7, 1.5], ry: Math.PI / 2, pose: 'sitzen', avatar: 'kf01', av: { sitzt: true, umhang: { farbe: '#2f5a3a', akzent: '#c8b870' } }, aussehen: { sitzt: true, kind: true, groesse: 1.42, haut: '#f0d0b8', haar: '#a33b1f', frisur: 'zopf', pulli: '#2f5a3a', hose: '#3a3a44', groesse: 1.42, sommersprossen: true, augen: '#3f6e3a' },
     gespraech: gesprClara,
   });
   const hedwig = npc(E, {
     id: 'hedwig', name: 'Hedwig Wendt', rolle: 'Claras Mutter', beschreibung: 'Claras Mutter',
-    pos: [-0.3, 1.5], ry: -Math.PI / 2, pose: 'trinken', aussehen: { sitzt: true, haut: '#f0d0b8', haar: '#8a3b1f', frisur: 'dutt', robe: '#4a3a5a', groesse: 1.68 },
+    pos: [-0.3, 1.5], ry: -Math.PI / 2, pose: 'trinken', avatar: 'f07', av: { sitzt: true, umhang: { farbe: '#4a3a5a', akzent: '#b8a8c8' } }, aussehen: { sitzt: true, haut: '#f0d0b8', haar: '#8a3b1f', frisur: 'dutt', robe: '#4a3a5a', groesse: 1.68 },
     gespraech: async (c) => { await c.sag(c.st.figur('clara').getroffen ? `Wie schön, dass Clara schon jemanden kennt. Pass ein bisschen auf sie auf, ja? Sie tut mutiger, als sie ist.` : `Oh, hallo! Bist du auch neu? Dann sag doch mal Clara Hallo, sie platzt fast vor Aufregung.`); c.bez(2); },
   });
   const brumm = npc(E, {
     id: 'brummfeld', name: 'Egon Brummfeld', rolle: 'Sturmball-Anhänger', beschreibung: 'der laute Mann mit dem Krug',
-    pos: [2.3, 2], ry: Math.PI / 2, pose: 'trinken', aussehen: { sitzt: true, haut: '#d8a888', haar: '#3b2516', frisur: 'kurz', bart: '#3b2516', robe: '#6a2a1e', groesse: 1.8, statur: 1.2 },
+    pos: [2.3, 2], ry: Math.PI / 2, pose: 'trinken', avatar: 'm05', av: { sitzt: true, breite: 1.08, umhang: { farbe: '#6a2a1e', akzent: '#c9a35a' } }, aussehen: { sitzt: true, haut: '#d8a888', haar: '#3b2516', frisur: 'kurz', bart: '#3b2516', robe: '#6a2a1e', groesse: 1.8, statur: 1.2 },
     gespraech: async (c) => { c.vorgestellt(); await c.sag('Sturmball! Der schönste Sport der Welt, Kind. Sieben Spieler, drei Bälle, ein Himmel. Und die Nordheimer Falken sind dieses Jahr unschlagbar, egal was Kiesel sagt.', ['Spielt man das auch an der Akademie?', 'Aha.']).then(async (k) => { if (k === 0) { await c.sag('Natürlich! Jedes Haus hat eine Mannschaft. Ab dem zweiten Jahr darfst du vorspielen. Übe vorher fleißig auf dem Besen!'); c.bez(4); } }); },
   });
   const kiesel = npc(E, {
     id: 'kiesel', name: 'Anton Kiesel', rolle: 'Sturmball-Anhänger', beschreibung: 'der dünne Mann mit der Brille',
-    pos: [3.7, 2], ry: -Math.PI / 2, pose: 'sitzen', aussehen: { sitzt: true, haut: '#e8c0a0', haar: '#6a6a6a', frisur: 'seitenscheitel', brille: true, robe: '#2a3a5a', groesse: 1.75, statur: 0.88, gesicht: 'schmal' },
+    pos: [3.7, 2], ry: -Math.PI / 2, pose: 'sitzen', avatar: 'm13', av: { sitzt: true, umhang: { farbe: '#2a3a5a', akzent: '#8a9ab8' } }, aussehen: { sitzt: true, haut: '#e8c0a0', haar: '#6a6a6a', frisur: 'seitenscheitel', brille: true, robe: '#2a3a5a', groesse: 1.75, statur: 0.88, gesicht: 'schmal' },
     gespraech: async (c) => { c.vorgestellt(); await c.sag('Hör nicht auf Brummfeld. Die Falken haben einen Sucher, der den Funkenball nicht mal fände, wenn er ihm in den Hut fliegt.'); c.bez(2); },
   });
   hintergrundGespraech(E, [3, 2], 4.2, [
@@ -196,7 +196,7 @@ export async function bauen(E, opts = {}) {
   ], { 'Egon Brummfeld': brumm, 'Anton Kiesel': kiesel });
   const grau = npc(E, {
     id: 'grau', name: 'Herr Grau', rolle: 'Stammgast', beschreibung: 'der mürrische Mann in der Ecke',
-    pos: [6.1, -3.6], ry: -Math.PI / 2, pose: 'sitzen', ausdruck: 'skeptisch', aussehen: { sitzt: true, haut: '#d8c0a8', haar: '#2a2a2a', frisur: 'kurz', robe: '#1a1a1e', hut: true, groesse: 1.78, gesicht: 'schmal', nase: 1.3, mund: 0.85 },
+    pos: [6.1, -3.6], ry: -Math.PI / 2, pose: 'sitzen', ausdruck: 'skeptisch', avatar: 'm07', av: { sitzt: true, umhang: { farbe: '#1e1e24', akzent: '#3a3a44' }, hut: '#1a1a1e' }, aussehen: { sitzt: true, haut: '#d8c0a8', haar: '#2a2a2a', frisur: 'kurz', robe: '#1a1a1e', hut: true, groesse: 1.78, gesicht: 'schmal', nase: 1.3, mund: 0.85 },
     gespraech: gesprGrau,
   });
   // Zeitung von Herrn Grau
@@ -204,19 +204,19 @@ export async function bauen(E, opts = {}) {
   zeitung.position.set(5.75, 1.05, -3.6); zeitung.rotation.set(-0.3, Math.PI / 2, 0); sc.add(zeitung);
   const gast = npc(E, {
     id: 'gast_theke', name: 'Pankraz', rolle: 'Gast an der Theke', beschreibung: 'der Gast an der Theke',
-    pos: [-4.7, 0.8], y: 0.32, ry: -Math.PI / 2, pose: 'trinken', aussehen: { sitzt: true, haut: '#c99470', haar: '#1c1410', frisur: 'locken', robe: '#4a3a22', groesse: 1.7 },
+    pos: [-4.7, 0.8], ry: -Math.PI / 2, pose: 'trinken', avatar: 'm04', av: { hocker: true, umhang: { farbe: '#4a3a22', akzent: '#8a7a52' } }, aussehen: { sitzt: true, haut: '#c99470', haar: '#1c1410', frisur: 'locken', robe: '#4a3a22', groesse: 1.7 },
     gespraech: async (c) => { c.vorgestellt(); await c.sag('Pankraz. Freut mich. Ich warte hier, bis es aufhört zu regnen. Seit drei Jahren.', ['Es regnet doch gar nicht.', 'Viel Glück dabei.']).then(async (k) => { if (k === 0) { await c.sag('Eben. Gemütlich, oder?', ['Weiter'], 'freude'); c.bez(3); } }); },
   });
   const rosa = npc(E, {
     id: 'rosa', name: 'Rosa', rolle: 'Bedienung', beschreibung: 'die Bedienung',
-    pos: [-4.4, -1.5], ry: 0, aussehen: { haut: '#eccbb0', haar: '#3b2516', frisur: 'zopf', pulli: '#7d1f22', hose: '#2a2a30', groesse: 1.66 },
+    pos: [-4.4, -1.5], ry: 0, avatar: 'f11', aussehen: { haut: '#eccbb0', haar: '#3b2516', frisur: 'zopf', pulli: '#7d1f22', hose: '#2a2a30', groesse: 1.66 },
     gespraech: async (c) => { c.vorgestellt(); await c.sag(['Bestellungen bitte an der Theke, Schätzchen. Ich hab nur zwei Hände.', 'Vorsicht, heiß!', 'Fridolin sagt, du bist neu für Morgenfels? Dann viel Glück!'][(Math.random() * 3) | 0]); },
   });
   gehe(rosa, [[-4.4, -1.5], [-1.4, -1.4], [1.3, -1.8], [1.6, 0.4], [0.5, 3.2], [-2.6, 3.1], [-4.3, 1.2]], { schleife: true, tempo: 0.85 });
 
   const lorenz = npc(E, {
     id: 'lorenz', name: 'Lorenz Weidenbusch', rolle: 'Archivar der Akademie', beschreibung: 'der große Mann an der Hintertür',
-    pos: [4.5, -4.3], ry: 0, aussehen: { haut: '#e8c0a0', haar: '#b8b0a4', frisur: 'kurz', bart: '#c8c0b4', robe: '#2f4a3a', akzent: '#c9a35a', hut: true, hutFarbe: '#24382c', groesse: 1.95, brille: true, gesicht: 'oval' },
+    pos: [4.5, -4.3], ry: 0, avatar: 'm03', av: { umhang: { farbe: '#2f4a3a', akzent: '#c9a35a' }, hut: '#24382c' }, aussehen: { haut: '#e8c0a0', haar: '#b8b0a4', frisur: 'kurz', bart: '#c8c0b4', robe: '#2f4a3a', akzent: '#c9a35a', hut: true, hutFarbe: '#24382c', groesse: 1.95, brille: true, gesicht: 'oval' },
     gespraech: (c) => gesprLorenz(c, { oeffneTuer, mauer, durchblick, gasseLicht, mauerKoll }),
   });
   lorenz.def.zuMauer = null;

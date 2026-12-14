@@ -138,6 +138,7 @@ export class Engine {
       if (o.material) { (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => { if (!m.userData?.geteilt) { for (const k in m) if (m[k]?.isTexture && !m[k].userData?.geteilt) m[k].dispose(); m.dispose?.(); } }); }
     });
     this.hoehenFn = null; this.spieler.bodenY = 0;
+    this.npcs = [];
     this.kollider = []; this.interaktiv = []; this.tweens = []; this.updater = []; this.partikel = [];
     this.fokus = null; this.ui.hinweis(null);
     this.spieler.sitzt = false; this.spieler.blickFrei = false; this.spieler.kameraFrei = false; this.spieler.yawGrenze = null; this.spieler.pitchGrenze = [-1.35, 1.35];

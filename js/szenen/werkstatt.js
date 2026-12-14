@@ -81,7 +81,7 @@ export async function bauen(E) {
   // Meisterin Holm
   const holm = npc(E, {
     id: 'holm', name: 'Ilvana Holm', rolle: 'Zauberstabmacherin', beschreibung: 'die Frau hinter der Theke',
-    pos: [1.5, -11.4], ry: 0, ausdruck: 'neutral',
+    pos: [1.5, -11.4], ry: 0, ausdruck: 'neutral', avatar: 'f14', av: { umhang: { farbe: '#2a2a3a', akzent: '#8a7a5a' } },
     aussehen: { haut: '#e8d0c0', haar: '#d8d4cc', frisur: 'lang', robe: '#2a2a3a', akzent: '#8a7a5a', groesse: 1.62, gesicht: 'schmal', augen: '#7aa3c4', nase: 1.1, statur: 0.9 },
     gespraech: (c) => gesprHolm(c, ctx),
     bedingung: () => ctx.da,
