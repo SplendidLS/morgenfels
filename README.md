@@ -15,11 +15,19 @@
 - Zauberstabwerkstatt Holm: Persönlichkeitsquiz (die Werte werden für die spätere Hauseinteilung gespeichert), zwei missglückte Proben, der eigene Stab aus Holz, Kern, Länge und Biegsamkeit, danach Lichtzauber mit F.
 - Systeme: dauerhaftes Geld (Kronen, Taler, Heller), Inventar, Einkaufsliste mit automatischem Abhaken, Tagebuch, Beziehungen, Ziele, Spieluhr und Kalender, Einstellungen, Speichern mit Export und Import.
 
+## Stand: Teil 2 (Die Reise zur Akademie)
+
+- Abschied von den Eltern am Bahnhof Kreuzhafen. Die alte Uhr zwischen Gleis 4 und 5 öffnet nach drei Tippern mit dem Zauberstab einen Bogen zum verborgenen Bahnsteig Morgenfels.
+- Fahrt im Akademie-Express vom Mittag bis in die Nacht: Clara im Abteil, der Naschwagen von Frau Kandis mit eigenen Süßigkeiten, Theo Falkenrath, die Vertrauensschülerin Hanna. Die Antworten prägen Beziehungen und Persönlichkeitswerte.
+- Ankunft in Seewinkel bei Nacht, Fährfrau Ilse, Bootsfahrt über den Morgensee zum Schloss auf dem Felsen.
+- Große Halle: Rede der Rektorin, Einteilung am Herzstein. Seine Flamme schwankt zwischen den zwei Häusern, die am besten zu deinen Werten passen, und du darfst wählen. Danach Festessen.
+- Gemeinschaftsraum des eigenen Hauses mit Vertrauensschüler(in), erste Nacht im Schlafsaal, Ende von Teil 2.
+
 ## Figuren
 
 Die realistischen Figuren und Animationen stammen aus der Microsoft-Rocketbox-Bibliothek (MIT-Lizenz, siehe assets/LIZENZ-Rocketbox.txt). Umhänge, Hüte und Bärte werden im Spiel erzeugt und bewegen sich mit dem Skelett.
 
-Die Kinder (deine Spielfigur, Clara und die Mitschüler) sind MakeHuman-Figuren (Grundmodell, Formen, Haut, Haare, Augen und Kleidung unter CC0, makehumancommunity.org). Sie sitzen auf demselben Skelett wie die Rocketbox-Figuren und nutzen deren Animationen. Gesichtsform, Nase, Mund, Statur, Mimik und Blinzeln laufen über Morph-Targets. Die Werkzeuge zum Neubauen liegen in tools/mhkind (Blender mit MPFB, siehe dort).
+Die Kinder (deine Spielfigur, Clara und die Mitschüler) sind MakeHuman-Figuren (Grundmodell, Formen, Haut, Haare, Augen und Kleidung unter CC0, makehumancommunity.org). Sie sitzen auf demselben Skelett wie die Rocketbox-Figuren und nutzen deren Animationen. Gesichtsform, Nase, Mund, Statur, Mimik und Blinzeln laufen über Morph-Targets. Die Erwachsenen zeigen Mimik (Lächeln, Staunen, Skepsis, Trauer, Ärger) über ihre Gesichtsknochen. Die Werkzeuge zum Neubauen liegen in tools/mhkind (Blender mit MPFB, siehe dort).
 
 ## Steuerung
 
@@ -27,7 +35,7 @@ Maus (ins Bild klicken) zum Umsehen, W A S D zum Gehen, Umschalt zum Laufen, E z
 
 ## Testhilfe
 
-`index.html?szene=gasse&geld=40` springt direkt in eine Szene (erstellung, zimmer, gasthaus, gasse, bank, stollen, werkstatt), bei Bedarf mit einer Beispielfigur und Geld in Kronen.
+`index.html?szene=gasse&geld=40` springt direkt in eine Szene (erstellung, zimmer, gasthaus, gasse, bank, stollen, werkstatt, bahnhof, zug, see, halle, turm), bei Bedarf mit einer Beispielfigur und Geld in Kronen. `&stab=1` gibt der Testfigur einen Zauberstab, `&haus=eulenlicht` setzt ein Haus.
 
 ## Aufbau
 
@@ -41,7 +49,6 @@ Maus (ins Bild klicken) zum Umsehen, W A S D zum Gehen, Umschalt zum Laufen, E z
 
 ## Nächste Teile
 
-2. Reise: Bahnhof, Akademiezug, Ankunft am See, Einteilung in die Häuser Hirschhorn, Fuchsfeuer, Eulenlicht, Bärenherz
 3. Schulleben: Schloss, Gemeinschaftsraum, Schlafsaal, Stundenplan, Unterricht
 4. Magie und Soziales: Zauber per Mausgeste, Tränke, Eulenpost, Schimpfbriefe
 5. Abenteuer: Sturmball, Dorf, Wald, Geheimgänge, Raum der Wünsche

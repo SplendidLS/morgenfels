@@ -168,7 +168,7 @@ export async function bauen(E, opts = {}) {
   });
   const clara = npc(E, {
     id: 'clara', name: 'Clara Wendt', rolle: 'auch neu an der Akademie', beschreibung: 'das rothaarige Mädchen', nameErstNachVorstellung: true,
-    pos: [-1.7, 1.5], ry: Math.PI / 2, pose: 'sitzen', avatar: 'mh', av: { sitzt: true, umhang: { farbe: '#2f5a3a', akzent: '#c8b870' }, aussehen: { geschlecht: 'w', haut: '#f0d0b8', haar: '#a33b1f', frisur: 'zopf', augen: '#3f6e3a', sommersprossen: true, gesicht: 'schmal', nase: 0.8, mund: 1, statur: 0.94, pulli: '#2f5a3a' } }, aussehen: { sitzt: true, kind: true, groesse: 1.42, haut: '#f0d0b8', haar: '#a33b1f', frisur: 'zopf', pulli: '#2f5a3a', hose: '#3a3a44', groesse: 1.42, sommersprossen: true, augen: '#3f6e3a' },
+    pos: [-1.7, 1.5], ry: Math.PI / 2, pose: 'sitzen', avatar: 'mh', av: { sitzt: true, umhang: { farbe: '#2f5a3a', akzent: '#c8b870' }, aussehen: { geschlecht: 'w', haut: '#f0d0b8', haar: '#a33b1f', frisur: 'zopf', augen: '#3f6e3a', sommersprossen: true, gesicht: 'schmal', nase: 0.8, mund: 1, statur: 0.94, pulli: '#2f5a3a' } }, aussehen: { sitzt: true, kind: true, haut: '#f0d0b8', haar: '#a33b1f', frisur: 'zopf', pulli: '#2f5a3a', hose: '#3a3a44', groesse: 1.42, sommersprossen: true, augen: '#3f6e3a' },
     gespraech: gesprClara,
   });
   const hedwig = npc(E, {

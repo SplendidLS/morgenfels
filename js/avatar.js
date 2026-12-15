@@ -65,7 +65,7 @@ async function ladeClip(name, ohneWurzel = false, faktor = 1, mhHoehe = 0) {
       const g = await loader.loadAsync(`assets/anim/${name}.glb`);
       const clip = g.animations[0].clone();
       clip.name = key;
-      clip.tracks = clip.tracks.filter((t) => !/Footsteps/.test(t.name) && !(ohneWurzel && /^Bip01\.position$/.test(t.name)));
+      clip.tracks = clip.tracks.filter((t) => !/Footsteps|MotionExtractionHelper/.test(t.name) && !(ohneWurzel && /^Bip01\.position$/.test(t.name)));
       if (ohneWurzel) {
         // Hoehe der Huefte behalten, nur die Vorwaertsbewegung entfernen
         const g2 = await loader.loadAsync(`assets/anim/${name}.glb`);
@@ -322,6 +322,50 @@ function baueKopfschmuck(modell, info, opts) {
 
 const _v = new THREE.Vector3(), _w = new THREE.Vector3(), _q = new THREE.Quaternion();
 
+// ---------------------------------------------------------------- Mimik der Erwachsenen (Rocketbox-Gesichtsknochen)
+// Verschiebungen in Metern im Figurenraum: x = linke Gesichtshaelfte, y = oben, z = nach vorn.
+const L = 'L', R = 'R';
+const MIMIK = {
+  freude: { MouthCorner: [[L, 0.006, 0.010, -0.003], [R, -0.006, 0.010, -0.003]], Cheek: [[L, 0.001, 0.004, 0.001], [R, -0.001, 0.004, 0.001]], MouthBottom: [[L, 0.001, 0.002, 0], [R, -0.001, 0.002, 0]], OuterEyebrow: [[L, 0, 0.002, 0], [R, 0, 0.002, 0]] },
+  staunen: { InnerEyebrow: [[L, 0, 0.008, 0], [R, 0, 0.008, 0]], OuterEyebrow: [[L, 0, 0.007, 0], [R, 0, 0.007, 0]], MMiddleEyebrow: [[null, 0, 0.007, 0]], MBottomLip: [[null, 0, -0.006, 0]], MouthBottom: [[L, 0, -0.004, 0], [R, 0, -0.004, 0]] },
+  skeptisch: { InnerEyebrow: [[L, 0, 0.009, 0], [R, 0.002, -0.005, 0]], OuterEyebrow: [[L, 0, 0.010, 0], [R, 0, -0.003, 0]], MouthCorner: [[L, 0.001, 0.003, 0], [R, 0, -0.001, 0]] },
+  traurig: { InnerEyebrow: [[L, -0.001, 0.006, 0], [R, 0.001, 0.006, 0]], OuterEyebrow: [[L, 0, -0.003, 0], [R, 0, -0.003, 0]], MouthCorner: [[L, 0, -0.005, 0], [R, 0, -0.005, 0]], MBottomLip: [[null, 0, 0.001, 0.002]] },
+  wut: { InnerEyebrow: [[L, -0.002, -0.005, 0.001], [R, 0.002, -0.005, 0.001]], MMiddleEyebrow: [[null, 0, -0.004, 0]], MouthCorner: [[L, -0.001, -0.002, 0], [R, 0.001, -0.002, 0]] },
+};
+function richteMimikEin(a, m, K) {
+  m.updateMatrixWorld(true);
+  const knochen = new Map();
+  const sk = m.scale.x || 1;
+  const nullP = new THREE.Vector3();
+  const ziele = {};
+  for (const [art, def] of Object.entries(MIMIK)) {
+    for (const [teil, liste] of Object.entries(def)) {
+      for (const [seite, x, y, z] of liste) {
+        const name = 'Bip01_' + (seite ? seite + teil : teil);
+        const b = K[name]; if (!b || !b.parent) continue;
+        if (!knochen.has(name)) knochen.set(name, { b, ruhe: b.position.clone(), ziele: {} });
+        const M = new THREE.Matrix4().copy(b.parent.matrixWorld).invert().multiply(m.matrixWorld);
+        const p0 = nullP.clone().applyMatrix4(M);
+        const p1 = new THREE.Vector3(x / sk, y / sk, z / sk).applyMatrix4(M).sub(p0);
+        knochen.get(name).ziele[art] = p1;
+        ziele[art] = true;
+      }
+    }
+  }
+  if (!knochen.size) return;
+  a.mimik = { knochen: [...knochen.values()], gewicht: Object.fromEntries(Object.keys(MIMIK).map((k) => [k, 0])) };
+}
+function mimikAnwenden(a, dt) {
+  const w = a.mimik.gewicht;
+  for (const art of Object.keys(w)) {
+    const ziel = a.ausdruck === art ? 1 : 0;
+    w[art] += (ziel - w[art]) * Math.min(1, dt * 5);
+  }
+  for (const g of a.mimik.knochen) {
+    for (const [art, d] of Object.entries(g.ziele)) if (w[art] > 0.002) g.b.position.addScaledVector(d, w[art]);
+  }
+}
+
 // Erzeugt sofort eine Figur (Gruppe); Modell und Animationen werden nachgeladen.
 // opts: groesse, umhang: { farbe, akzent }, hut (Farbe), bart (Farbe), langerBart, sitzt, hocker, breite
 export function avatar(id, opts = {}) {
@@ -361,6 +405,7 @@ export function avatar(id, opts = {}) {
     };
     a.lidStart = {};
     if (!mh) for (const k of ['lidOL', 'lidOR', 'mwL', 'mwR']) if (a.knochen[k]) a.lidStart[k] = a.knochen[k].position.clone();
+    if (!mh) richteMimikEin(a, m, K);
     const kind = id[0] === 'k';
     const weiblich = id[0] === 'f' || id.startsWith('kf') || (mh && opts.aussehen?.geschlecht === 'w');
     const satz = ANIM[weiblich ? 'f' : 'm'];
@@ -409,7 +454,9 @@ export function updateAvatar(a, dt, t, spielerPos) {
   else if (o.sitzt) spiele(a, a.redet ? 'sitzReden' : 'sitzen', 0.5);
   else if (a.redet) spiele(a, a.redeVariante ? 'reden2' : 'reden');
   else spiele(a, (Math.floor(a.phase / 9) % 4 === 3) ? 'umsehen' : 'stehen', 0.6);
+  if (a.mimik) for (const g of a.mimik.knochen) g.b.position.copy(g.ruhe);
   a.mixer.update(dt);
+  if (a.mimik) mimikAnwenden(a, dt);
 
   const k = a.knochen;
   if (a.mh) updateMHGesicht(a, dt);

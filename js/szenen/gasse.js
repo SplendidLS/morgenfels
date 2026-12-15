@@ -284,7 +284,7 @@ function zielAktualisieren(E) {
   if (st.s.geldbeutel < 240 && st.listeOffen().length > 0 && st.s.verlies > 0 && !st.flag('bank_besucht')) ui.ziel('Hol Geld aus der Zwergenbank Eisenhort am Ende der Gasse.');
   else if (st.listeOffen().length) ui.ziel(`Kaufe alles von der Liste (noch ${st.listeOffen().length} offen, L zeigt sie).`);
   else if (!st.flag('teil1_fertig')) ui.ziel('Alles beisammen! Triff Lorenz am Brunnen.');
-  else ui.ziel('Sieh dich in Ruhe in der Laternengasse um.');
+  else ui.ziel('Sprich mit Lorenz am Brunnen, wenn du bereit für die Reise bist.');
 }
 
 function nachKauf(E, iid) {
@@ -299,7 +299,11 @@ function nachKauf(E, iid) {
 
 async function gesprLorenzBrunnen(c, E) {
   const st = c.st, offen = st.listeOffen();
-  if (st.flag('teil1_fertig')) { await c.sag('Genieß den Nachmittag. Wir sehen uns am ersten September.', ['Bis dann!'], 'freude'); return; }
+  if (st.flag('teil1_fertig')) {
+    const k = await c.sag('Na, bereit für die große Reise? Am ersten September fährt der Akademie-Express.', ['Ich bin bereit. Auf zum Bahnhof!', 'Ich sehe mich noch ein bisschen um.'], 'freude');
+    if (k === 0) await zurReise(E);
+    return;
+  }
   if (offen.length) {
     const namen = offen.slice(0, 4).map((id) => ITEMS[id].name).join(', ');
     await c.sag(`Na, wie kommst du voran? Mir scheint, es fehlt noch einiges: ${namen}${offen.length > 4 ? ' und noch mehr' : ''}.${!st.s.zauberstab ? ' Und vergiss den Zauberstab nicht. Meisterin Holm ist auf der rechten Seite.' : ''}`, ['Ich mache weiter.']);
@@ -313,13 +317,16 @@ async function gesprLorenzBrunnen(c, E) {
   st.dispatch({ type: 'flag', key: 'teil1_fertig' });
   st.dispatch({ type: 'tagebuch', einmal: 'teil1', datum: st.datumText(), titel: 'Alles beisammen', text: `Ich habe alles für das erste Jahr gekauft und meinen Zauberstab gefunden. Im Beutel sind noch ${fmtGeld(st.s.geldbeutel)}, im Verlies ${fmtGeld(st.s.verlies)}. Am 1. September geht es los.` });
   st.speichern();
+  const weiter = await c.sag('Wenn du magst, springen wir gleich zum ersten September. Oder du schaust dich noch in Ruhe in der Gasse um und sprichst mich später wieder an.', ['Auf zum ersten September!', 'Ich sehe mich noch um.']);
+  if (weiter === 0) { await zurReise(E); return; }
+  zielAktualisieren(E);
+}
+
+async function zurReise(E) {
   E.spieler.steuerbar = false;
   await E.ui.blende(true, 1.6);
-  await E.ui.titelkarte('Ende von Teil 1', 'Die Reise zur Akademie, der Akademiezug und die Einteilung in die Häuser folgen in Teil 2.', 4.5);
-  await E.ui.blende(false, 1.2);
-  E.ui.toast('Du kannst dich weiter frei in der Laternengasse umsehen. Dein Spielstand ist gespeichert.', 6000);
-  zielAktualisieren(E);
-  E.spieler.steuerbar = true;
+  await E.ui.titelkarte('Ende von Teil 1', 'Fünf Wochen später …', 3);
+  E.wechsel('bahnhof', { ohneBlende: true, titel: ['Der erste September', 'Bahnhof Kreuzhafen, kurz vor elf.'] });
 }
 
 // ---------------------------------------------------------------- Haus-Generator

@@ -195,9 +195,9 @@ export class UI {
         <div class="knoepfe"><button class="neben">${esc(nein)}</button><button class="primär">${esc(ja)}</button></div>`);
       const r = $('input', el), b = $('.betrag', el);
       r.oninput = () => { b.textContent = fmt(+r.value); this.audio.spiel('klick'); };
-      const [nein, ja] = el.querySelectorAll('.knoepfe button');
-      nein.onclick = () => { zu(); res(0); };
-      ja.onclick = () => { zu(); res(+r.value); };
+      const [neinKnopf, jaKnopf] = el.querySelectorAll('.knoepfe button');
+      neinKnopf.onclick = () => { zu(); res(0); };
+      jaKnopf.onclick = () => { zu(); res(+r.value); };
     });
   }
 

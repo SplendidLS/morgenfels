@@ -81,6 +81,13 @@ export const ITEMS = {
   niesbonbon:   { name: 'Niespastillen', kat: 'Scherzartikel', preis: K(0, 3), laden: 'scherzladen', liste: 0, text: 'Eine lutschen, dreimal niesen, Konfetti inklusive.' },
   seifenblasen: { name: 'Schwebende Seifenblasen', kat: 'Scherzartikel', preis: K(0, 4), laden: 'scherzladen', liste: 0, text: 'Platzen erst, wenn man ihren Namen ruft.' },
   knallfrosch:  { name: 'Knallfrosch', kat: 'Scherzartikel', preis: K(0, 6), laden: 'scherzladen', liste: 0, text: 'Hüpft, quakt, knallt. In dieser Reihenfolge.' },
+  // Naschwagen im Akademie-Express
+  sternapfel:   { name: 'Kandierter Sternapfel', kat: 'Naschwerk', preis: K(0, 0, 8), laden: 'naschwagen', liste: 0, text: 'Funkelt im Dunkeln. Schmeckt nach Zimt und Herbst.' },
+  fluesterlakritz: { name: 'Flüsterlakritz', kat: 'Naschwerk', preis: K(0, 1), laden: 'naschwagen', liste: 0, text: 'Beim Kauen flüstert es kleine Witze. Manche sind gut.' },
+  wolkenbaiser: { name: 'Wolkenbaiser', kat: 'Naschwerk', preis: K(0, 1, 6), laden: 'naschwagen', liste: 0, text: 'So leicht, dass man es festhalten muss, sonst schwebt es davon.' },
+  honigtoffee:  { name: 'Honigwaben-Toffee', kat: 'Naschwerk', preis: K(0, 0, 10), laden: 'naschwagen', liste: 0, text: 'Klebt an den Zähnen, bis man ein freundliches Wort sagt.' },
+  feuerbonbon:  { name: 'Drachenatem-Bonbon', kat: 'Naschwerk', preis: K(0, 2), laden: 'naschwagen', liste: 0, text: 'Danach kommt eine kleine, harmlose Rauchwolke aus der Nase.' },
+  kakaoflasche: { name: 'Heiße Schokolade im Steinkrug', kat: 'Naschwerk', preis: K(0, 1, 4), laden: 'naschwagen', liste: 0, text: 'Bleibt den ganzen Tag warm.' },
 
   // Sonstiges
   schluessel: { name: 'Verliesschlüssel Nr. 412', kat: 'Wichtig', preis: 0, liste: 0, text: 'Kleiner goldener Schlüssel, von den Eltern überreicht.' },
@@ -136,6 +143,13 @@ export const LADEN = {
     wieder: 'Ein Stammkunde! Das freut mich. Und die Lehrer weniger.',
     kauf: ['Nicht vor dem Frühstück benutzen!', 'Hihi. Das wird ein Spaß.', 'Du hast das nicht bei mir gekauft, verstanden?'],
     ids: ['kicherkreide', 'niesbonbon', 'seifenblasen', 'knallfrosch'],
+  },
+  naschwagen: {
+    name: 'Der Naschwagen', inhaber: 'Frau Kandis', art: 'Süßigkeiten im Akademie-Express',
+    erst: 'Etwas vom Wagen, Liebes? Für die lange Fahrt braucht man Nervennahrung.',
+    wieder: 'Na, schon wieder Hunger? Das ist die Bergluft.',
+    kauf: ['Lass es dir schmecken!', 'Nicht alles auf einmal, sonst schwebst du weg.', 'Gute Wahl, das nehme ich selbst am liebsten.'],
+    ids: ['sternapfel', 'fluesterlakritz', 'wolkenbaiser', 'honigtoffee', 'feuerbonbon', 'kakaoflasche'],
   },
 };
 

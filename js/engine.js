@@ -246,7 +246,7 @@ export class Engine {
       requestAnimationFrame(schleife);
       const jetzt = performance.now(); let dt = (jetzt - this._letzte) / 1000; this._letzte = jetzt;
       if (document.hidden) return;
-      dt = Math.min(dt, 0.05);
+      dt = Math.min(dt, 0.05) * (this.zeitfaktor || 1);
       this.zeit += dt;
       this.update(dt);
       this.post.render(dt);

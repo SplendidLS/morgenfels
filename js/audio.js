@@ -15,7 +15,10 @@ export class Audio {
     if (!AC) return;
     this.ctx = new AC();
     const c = this.ctx;
-    this.master = c.createGain(); this.master.connect(c.destination);
+    this.master = c.createGain();
+    this.limiter = c.createDynamicsCompressor();
+    this.limiter.threshold.value = -10; this.limiter.knee.value = 6; this.limiter.ratio.value = 12; this.limiter.attack.value = 0.003; this.limiter.release.value = 0.25;
+    this.master.connect(this.limiter); this.limiter.connect(c.destination);
     this.sfx = c.createGain(); this.sfx.connect(this.master);
     this.amb = c.createGain(); this.amb.connect(this.master);
     this.mus = c.createGain(); this.mus.connect(this.master);
@@ -47,8 +50,17 @@ export class Audio {
   rauschPuffer(sek) {
     const c = this.ctx, n = Math.floor(c.sampleRate * sek);
     const b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0);
-    let braun = 0;
-    for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1; braun = (braun + 0.02 * w) / 1.02; d[i] = w * 0.5 + braun * 3; }
+    // Rosa Rauschen (Paul-Kellet-Filter): klingt weicher als weisses Rauschen
+    let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+    for (let i = 0; i < n; i++) {
+      const w = Math.random() * 2 - 1;
+      b0 = 0.99886 * b0 + w * 0.0555179; b1 = 0.99332 * b1 + w * 0.0750759; b2 = 0.969 * b2 + w * 0.153852;
+      b3 = 0.8665 * b3 + w * 0.3104856; b4 = 0.55 * b4 + w * 0.5329522; b5 = -0.7616 * b5 - w * 0.016898;
+      d[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.11; b6 = w * 0.115926;
+    }
+    // weiche Schleifennaht
+    const f = Math.floor(c.sampleRate * 0.05);
+    for (let i = 0; i < f; i++) { const k = i / f; d[n - f + i] = d[n - f + i] * (1 - k) + d[i] * k; }
     return b;
   }
   rauschQuelle(loop = false) {
@@ -83,6 +95,20 @@ export class Audio {
     s.connect(f); f.connect(g); g.connect(ziel);
     if (hall) { const hg = c.createGain(); hg.gain.value = hall; g.connect(hg); hg.connect(this.hall); }
     s.start(t, Math.random() * 2); s.stop(t + a + dauer + 0.05);
+  }
+
+  // Eine gemurmelte Silbe (fuer Stimmengewirr)
+  silbe(ziel, start = 0) {
+    const c = this.ctx; if (!c) return;
+    const t = c.currentTime + start, d = 0.08 + Math.random() * 0.18;
+    const o = c.createOscillator(); o.type = 'sawtooth';
+    const f0 = Math.random() < 0.5 ? 110 + Math.random() * 50 : 190 + Math.random() * 70;
+    o.frequency.setValueAtTime(f0, t); o.frequency.linearRampToValueAtTime(f0 * (0.85 + Math.random() * 0.3), t + d);
+    const f1 = c.createBiquadFilter(), f2 = c.createBiquadFilter(); f1.type = f2.type = 'bandpass';
+    f1.frequency.value = 350 + Math.random() * 450; f2.frequency.value = 1000 + Math.random() * 1200; f1.Q.value = 6; f2.Q.value = 8;
+    const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.035, t + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(f1); o.connect(f2); f1.connect(g); f2.connect(g); g.connect(ziel);
+    o.start(t); o.stop(t + d + 0.05);
   }
 
   // ---------- Effekte ----------
@@ -173,6 +199,32 @@ export class Audio {
         this.ton(420, 0.35, { typ: 'sine', vol: 0.1, glide: 0.92, hall: 0.4 });
         this.ton(400, 0.6, { typ: 'sine', vol: 0.1, glide: 0.88, start: 0.5, hall: 0.4 });
         break;
+      case 'pfiff': // Dampfpfeife: zwei Toene mit Vibrato
+        [587, 740].forEach((f) => { const c = this.ctx, t = c.currentTime; const o = c.createOscillator(), g = c.createGain(), lfo = c.createOscillator(), lg = c.createGain();
+          o.type = 'triangle'; o.frequency.value = f; lfo.frequency.value = 6; lg.gain.value = 5; lfo.connect(lg); lg.connect(o.frequency);
+          g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.08, t + 0.15); g.gain.setValueAtTime(0.08, t + 1.3); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.9);
+          o.connect(g); g.connect(this.sfx); const hg = c.createGain(); hg.gain.value = 0.5; g.connect(hg); hg.connect(this.hall);
+          o.start(t); lfo.start(t); o.stop(t + 2); lfo.stop(t + 2); });
+        break;
+      case 'schienenstoss': { // ta-tamm ... ta-tamm
+        const v = opt.vol ?? 1;
+        for (const [d, f] of [[0, 95], [0.11, 80], [0.62, 95], [0.73, 80]]) {
+          this.ton(f, 0.12, { typ: 'sine', vol: 0.14 * v, start: d, glide: 0.6 });
+          this.rauschStoss(0.05, { freq: 900, q: 2, vol: 0.05 * v, start: d, typ: 'bandpass' });
+        }
+        break;
+      }
+      case 'platschen':
+        this.ton(320 + R() * 200, 0.12, { typ: 'sine', vol: 0.05, glide: 1.8, hall: 0.3 });
+        this.rauschStoss(0.25, { freq: 700, q: 1.2, vol: 0.05, typ: 'bandpass', a: 0.03 });
+        break;
+      case 'flamme':
+        this.rauschStoss(0.8, { freq: 300, q: 0.7, vol: 0.18, typ: 'lowpass', a: 0.08, glide: 3 });
+        this.ton(220, 1.2, { typ: 'sine', vol: 0.06, a: 0.1, glide: 2, hall: 0.6 });
+        break;
+      case 'applaus': // viele einzelne Klatscher statt Rauschteppich
+        for (let i = 0; i < 70; i++) this.rauschStoss(0.03, { freq: 1200 + R() * 1400, q: 1.5, vol: 0.05 + R() * 0.05, start: Math.pow(R(), 0.7) * 2.4, typ: 'bandpass', a: 0.002 });
+        break;
       case 'tresor':
         for (let i = 0; i < 4; i++) this.rauschStoss(0.1, { freq: 900, q: 6, vol: 0.25, start: i * 0.22 });
         this.ton(60, 1.5, { typ: 'sawtooth', vol: 0.08, a: 0.3, start: 0.9 });
@@ -202,41 +254,60 @@ export class Audio {
       fl.type = typ; fl.frequency.value = f; fl.Q.value = q;
       s.connect(fl); s.start(0, Math.random() * 2); nodes.push(s, fl); return fl;
     };
-    if (k === 'menge') { // Stimmengewirr: modulierte Formantbaender
-      for (const f of [450, 900, 1800]) {
-        const fl = rausch('bandpass', f, 3), mg = c.createGain(); mg.gain.value = 0.3;
-        const lfo = c.createOscillator(), lg = c.createGain();
-        lfo.frequency.value = 3 + Math.random() * 3; lg.gain.value = 0.2;
-        lfo.connect(lg); lg.connect(mg.gain); lfo.start(); nodes.push(lfo, lg, mg);
-        fl.connect(mg); mg.connect(g);
-      }
-      ziel = 0.22;
-      iv = setInterval(() => { if (Math.random() < 0.25) this.ton(180 + Math.random() * 160, 0.25, { typ: 'triangle', vol: 0.012, ziel: g, glide: 1.2 }); }, 400);
+    if (k === 'menge') { // Stimmengewirr: viele leise, gefilterte Silben in Stimmlage
+      const tp = c.createBiquadFilter(); tp.type = 'lowpass'; tp.frequency.value = 1800; tp.connect(g); nodes.push(tp);
+      ziel = 0.5;
+      iv = setInterval(() => { for (let i = 0; i < 3; i++) if (Math.random() < 0.7) this.silbe(tp, Math.random() * 0.12); }, 110);
+    } else if (k === 'bahnhof') { // ferne Durchsagen-Glocke und Rollkoffer
+      ziel = 0.5;
+      iv = setInterval(() => {
+        if (Math.random() < 0.05) [659, 523, 784].forEach((f, i) => this.ton(f, 0.6, { vol: 0.03, start: i * 0.35, ziel: g, hall: 0.8 }));
+        if (Math.random() < 0.15) this.ton(70 + Math.random() * 20, 0.3, { typ: 'sine', vol: 0.03, ziel: g });
+      }, 1200);
+    } else if (k === 'dampf') {
+      const fl = rausch('lowpass', 380, 0.6); const dg = c.createGain(); dg.gain.value = 0.3; fl.connect(dg); dg.connect(g); nodes.push(dg); ziel = 0.12;
+      iv = setInterval(() => { if (Math.random() < 0.3) this.rauschStoss(0.9, { freq: 1400, q: 0.8, vol: 0.04, typ: 'bandpass', a: 0.2, ziel: g }); }, 1500);
+    } else if (k === 'zug') { // Fahrgeraeusch: tiefes Brummen, kein Zischen
+      const o = c.createOscillator(), og = c.createGain(); o.type = 'sine'; o.frequency.value = 48; og.gain.value = 0.25; o.connect(og); og.connect(g); o.start(); nodes.push(o, og);
+      const fl = rausch('lowpass', 160, 0.7); const fg = c.createGain(); fg.gain.value = 0.35; fl.connect(fg); fg.connect(g); nodes.push(fg);
+      ziel = 0.35;
+    } else if (k === 'wasser') { // Plaetschern am Ufer: kleine Tropfen und sanfte Wellen
+      ziel = 0.6;
+      iv = setInterval(() => {
+        if (Math.random() < 0.6) this.ton(500 + Math.random() * 900, 0.06, { typ: 'sine', vol: 0.02, glide: 1.6, ziel: g });
+        if (Math.random() < 0.15) this.rauschStoss(1.2, { freq: 350, q: 0.6, vol: 0.05, typ: 'lowpass', a: 0.5, ziel: g });
+      }, 300);
+    } else if (k === 'nacht') { // Grillen
+      ziel = 0.4;
+      iv = setInterval(() => { if (Math.random() < 0.5) { const f = 4200 + Math.random() * 300; for (let i = 0; i < 4; i++) this.ton(f, 0.025, { vol: 0.012, start: i * 0.045, ziel: g }); } }, 700);
     } else if (k === 'feuer') {
-      const fl = rausch('lowpass', 500, 0.5); fl.connect(g); ziel = 0.25;
+      const fl = rausch('lowpass', 380, 0.5); fl.connect(g); ziel = 0.1;
       iv = setInterval(() => { for (let i = 0; i < 3; i++) if (Math.random() < 0.6) this.rauschStoss(0.02, { freq: 2500 + Math.random() * 3000, q: 2, vol: 0.12, start: Math.random() * 0.2, ziel: g }); }, 220);
     } else if (k === 'wind') {
-      const fl = rausch('bandpass', 350, 0.8); fl.connect(g); ziel = 0.18;
-      const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = 0.07; lg.gain.value = 200;
+      const fl = rausch('lowpass', 420, 0.5); fl.connect(g); ziel = 0.09;
+      const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = 0.07; lg.gain.value = 120;
       lfo.connect(lg); lg.connect(fl.frequency); lfo.start(); nodes.push(lfo, lg);
     } else if (k === 'uhr') {
       ziel = 0.5; let tick = false;
       iv = setInterval(() => { tick = !tick; this.rauschStoss(0.02, { freq: tick ? 3200 : 2600, q: 8, vol: 0.12, ziel: g }); }, 1000);
     } else if (k === 'rumpeln') {
-      const fl = rausch('lowpass', 140, 1); this.rumpelGain = c.createGain(); this.rumpelGain.gain.value = 1;
-      fl.connect(this.rumpelGain); this.rumpelGain.connect(g); ziel = 0.6; nodes.push(this.rumpelGain);
-      const quiet = rausch('highpass', 3000, 0.5); this.quietschGain = c.createGain(); this.quietschGain.gain.value = 0;
-      quiet.connect(this.quietschGain); this.quietschGain.connect(g); nodes.push(this.quietschGain);
+      const fl = rausch('lowpass', 120, 1); this.rumpelGain = c.createGain(); this.rumpelGain.gain.value = 0.5;
+      fl.connect(this.rumpelGain); this.rumpelGain.connect(g); ziel = 0.45; nodes.push(this.rumpelGain);
+      // Quietschen der Raeder als Ton statt Hochpass-Rauschen
+      const q = c.createOscillator(), qv = c.createOscillator(), qvg = c.createGain(); q.type = 'triangle'; q.frequency.value = 2300; qv.frequency.value = 7; qvg.gain.value = 60;
+      qv.connect(qvg); qvg.connect(q.frequency); q.start(); qv.start();
+      this.quietschGain = c.createGain(); this.quietschGain.gain.value = 0; q.connect(this.quietschGain); this.quietschGain.connect(g); nodes.push(q, qv, qvg, this.quietschGain);
     } else if (k === 'hoehle') {
-      const fl = rausch('lowpass', 220, 0.7); fl.connect(g); ziel = 0.15;
+      const fl = rausch('lowpass', 200, 0.7); fl.connect(g); ziel = 0.08;
       iv = setInterval(() => { if (Math.random() < 0.5) this.ton(1400 + Math.random() * 900, 0.15, { vol: 0.05, ziel: g, glide: 0.6, hall: 0.6 }); }, 900);
     } else if (k === 'voegel') {
       ziel = 0.5;
       iv = setInterval(() => {
         if (Math.random() < 0.35) { const b = 2500 + Math.random() * 1500; for (let i = 0; i < 3; i++) this.ton(b * (1 + i * 0.08), 0.07, { vol: 0.03, start: i * 0.09, ziel: g, glide: 1.3 }); }
       }, 700);
-    } else if (k === 'brunnen') {
-      const fl = rausch('highpass', 1800, 0.4); fl.connect(g); ziel = 0.06;
+    } else if (k === 'brunnen') { // Wasserstrahl: leises Rauschen, dazu Tropfen
+      const fl = rausch('bandpass', 900, 0.5); fl.connect(g); ziel = 0.035;
+      iv = setInterval(() => { if (Math.random() < 0.5) this.ton(700 + Math.random() * 900, 0.05, { typ: 'sine', vol: 0.4, glide: 1.5, ziel: g }); }, 180);
     }
     const t = c.currentTime; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(ziel, t + 1.5);
     return { g, nodes, iv, ziel };
@@ -261,6 +332,11 @@ export class Audio {
       stollen: { grund: 110, stufen: [0, 1, 5, 7, 8, 12], tempo: 420, dichte: 0.5 },
       werkstatt: { grund: 174.6, stufen: [0, 2, 3, 7, 9, 12, 14], tempo: 1000, dichte: 0.4 },
       erstellung: { grund: 220, stufen: [0, 3, 7, 10, 12, 14, 15], tempo: 1000, dichte: 0.45 },
+      bahnhof: { grund: 246.9, stufen: [0, 2, 4, 7, 9, 11, 12], tempo: 620, dichte: 0.5 },
+      zug: { grund: 196, stufen: [0, 2, 4, 7, 9, 12, 14], tempo: 760, dichte: 0.4 },
+      see: { grund: 164.8, stufen: [0, 3, 5, 7, 10, 12, 15], tempo: 1200, dichte: 0.35 },
+      halle: { grund: 196, stufen: [0, 4, 7, 9, 11, 12, 16], tempo: 900, dichte: 0.5 },
+      turm: { grund: 174.6, stufen: [0, 2, 4, 7, 9, 12], tempo: 1100, dichte: 0.35 },
     };
     const sk = skalen[stimmung]; if (!sk) return;
     let schritt = 0;

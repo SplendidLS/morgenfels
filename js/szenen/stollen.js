@@ -195,7 +195,7 @@ async function fahrt(E, o) {
       setzeLore(Math.min(1, s / L));
       const kurv = kameraNach(Math.min(1, s / L), dt);
       cam.position.y += Math.sin(E.zeit * 30) * 0.008 * (v / 10);
-      if (A.rumpelGain) { A.rumpelGain.gain.value = 0.3 + v / 12; A.quietschGain.gain.value = Math.min(0.5, kurv * 0.15 * (v / 10)); }
+      if (A.rumpelGain) { A.rumpelGain.gain.value = Math.min(1, 0.3 + v / 20); A.quietschGain.gain.value = Math.min(0.03, kurv * 0.01 * (v / 10)); }
       if (s >= L) res();
     });
   });
