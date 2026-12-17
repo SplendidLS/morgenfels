@@ -5,7 +5,7 @@ import * as B from '../bau.js';
 import * as T from '../textures.js';
 import { npc } from '../npc.js';
 import { mensch, updateMensch } from '../mensch.js';
-import { dampflok, wagen, gleis, dampf, menge } from '../reise.js';
+import { dampflok, wagen, gleis, dampf } from '../reise.js';
 import { ITEMS } from '../data.js';
 
 export const id = 'bahnhof';
@@ -110,7 +110,10 @@ export async function bauen(E, opts = {}) {
   for (const [x, z, ry] of [[-4.3, -12, Math.PI / 2], [4.3, -36, -Math.PI / 2]]) {
     const m = mensch({ ohneUmhang: true, sitzt: true, seed: x * 7 }); m.root.position.set(x, 0.05, z); m.root.rotation.y = ry; sc.add(m.root); leute.push(m);
   }
-  menge(sc, Array.from({ length: 26 }, (_, i) => [((i * 37) % 14) - 7, 0, -48 - (i * 13) % 14, 0.95 + (i % 3) * 0.05]), { farbe: '#3a3a44' });
+  // Wartende Reisende am Ende der Halle (vollstaendige Figuren)
+  for (const [x, z, ry, w] of [[-3.2, -50, 0.4, true], [-2.4, -50.8, 2.6, false], [3.5, -54, -0.8, false], [4.2, -53.2, 2.2, true], [-1, -58, 0.1, false], [1.4, -46.5, 3.0, true]]) {
+    const m = mensch({ ohneUmhang: true, weiblich: w, seed: Math.round(x * 13 + z) }); m.root.position.set(x, 0, z); m.root.rotation.y = ry; sc.add(m.root); leute.push(m);
+  }
 
   // ------------------------------------------------ Eltern
   const fig = st.s.figur;
@@ -214,7 +217,9 @@ export async function bauen(E, opts = {}) {
   const plaetze = [[VX + 3, -14, 1.2], [VX + 2.4, -20, -2], [VX - 1, -26, 0.4], [VX + 4.2, -34, 1.6], [VX + 1, -40, 2.4], [VX - 2, -47, -0.8]];
   plaetze.forEach(([x, z, ry], i) => { const k = mensch({ kind: true, seed: 40 + i * 5, robe: '#1e1e26' }); k.root.position.set(x, 0, z); k.root.rotation.y = ry; sc.add(k.root); kinder.push(k); });
   for (const [x, z, ry, w] of [[VX + 3.6, -15.2, -2, true], [VX - 0.2, -27, 2.8, false], [VX + 2, -41, 0.6, true]]) { const m = mensch({ ohneUmhang: true, weiblich: w, seed: x + z }); m.root.position.set(x, 0, z); m.root.rotation.y = ry; sc.add(m.root); kinder.push(m); }
-  menge(sc, Array.from({ length: 20 }, (_, i) => [VX - 3 + ((i * 29) % 8), 0, -50 - (i * 7) % 12, 0.75 + (i % 4) * 0.08]), { farbe: '#22222a' });
+  for (const [x, z, ry, kind] of [[VX - 2.5, -51, 0.5, true], [VX - 1.6, -51.6, 2.8, true], [VX + 1.5, -55, -0.6, false], [VX + 2.2, -54.2, 2.4, true], [VX - 0.5, -58, 0.2, true]]) {
+    const m = kind ? mensch({ kind: true, seed: Math.round(x * 7 - z), robe: '#1e1e26' }) : mensch({ ohneUmhang: true, seed: 77 }); m.root.position.set(x, 0, z); m.root.rotation.y = ry; sc.add(m.root); kinder.push(m);
+  }
   const clara = npc(E, {
     id: 'clara', name: 'Clara Wendt', rolle: 'Erstklässlerin', beschreibung: 'Clara',
     pos: [VX + 4.6, -30.3], ry: -1.2, avatar: 'mh',

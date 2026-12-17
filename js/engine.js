@@ -68,6 +68,7 @@ export class Engine {
       this.tasten.add(e.code);
       if (e.code === 'KeyE' || e.code === 'Enter') { if (this.spieler.steuerbar && this.fokus && !this.ui.offen()) { e.preventDefault(); this.interagiere(); } }
       if (e.code === 'KeyF' && this.spieler.steuerbar && !this.ui.offen()) this.lichtZauber();
+      if (e.code === 'KeyG' && this.spieler.steuerbar && this.fokus?.sozial && !this.ui.offen()) { e.preventDefault(); this.fokus.sozial(); }
       this.ui.taste(e);
     });
     addEventListener('keyup', (e) => this.tasten.delete(e.code));
@@ -125,6 +126,7 @@ export class Engine {
 
   // ------------------------------------------------------------------ Szenen
   async lade(modul, opts = {}) {
+    window.__avatare = [];
     this.spieler.steuerbar = false;
     if (this.szenenModul?.verlassen) this.szenenModul.verlassen();
     // Aufraeumen

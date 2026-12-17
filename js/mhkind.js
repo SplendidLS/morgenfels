@@ -69,7 +69,7 @@ function materialien(a) {
   const M = (o) => new THREE.MeshStandardMaterial(o);
   a.mhMat = {
     mh_haut: M({ roughness: 0.62, metalness: 0 }),
-    mh_augen: M({ roughness: 0.35, metalness: 0 }),
+    mh_augen: M({ roughness: 0.4, metalness: 0, color: '#d6d2cc', envMapIntensity: 0.4 }),
     mh_hornhaut: M({ color: '#ffffff', roughness: 0.03, metalness: 0, transparent: true, opacity: 0.08, depthWrite: false }),
     mh_brauen: M({ map: tex('brauen.webp'), transparent: true, depthWrite: false, alphaTest: 0.08, roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -2 }),
     mh_wimpern: M({ map: tex('wimpern.webp'), alphaTest: 0.35, side: THREE.DoubleSide, roughness: 0.9, color: '#2a1e18' }),
@@ -235,7 +235,9 @@ export function updateMHGesicht(a, dt) {
 
 // Zufälliges Aussehen für Mitschüler
 export function zufallsAussehen(seed, vorgaben = {}) {
-  let r = (seed * 9301 + 49297) % 233280; const z = () => (r = (r * 9301 + 49297) % 233280) / 233280;
+  // Gut verteilter Zufall (mulberry32) aus dem Startwert
+  let r = (Math.imul(Math.round(seed) ^ 0x9e3779b9, 2654435761) >>> 0) || 1;
+  const z = () => { r = (r + 0x6d2b79f5) >>> 0; let t = r; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const w = vorgaben.geschlecht ? vorgaben.geschlecht === 'w' : z() < 0.5;
   const haut = ['#f6dcc6', '#eccbb0', '#dcae8a', '#c99470', '#a8734f', '#6b4330'];
   const haar = ['#1c1410', '#3b2516', '#6a4226', '#9b6b3c', '#c99a5b', '#e2c88e', '#a33b1f'];

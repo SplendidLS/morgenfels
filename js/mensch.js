@@ -20,7 +20,8 @@ export function mensch(o = {}) {
     });
   }
   const liste = weiblich ? FRAUEN : MAENNER;
-  const id = o.modell || liste[(zaehler++ * 7 + (o.seed || 0)) % liste.length];
+  const nr = Math.floor(zaehler++ * 7 + Math.abs(Math.round(o.seed || 0)));
+  const id = o.modell || liste[((nr % liste.length) + liste.length) % liste.length];
   const zwerg = !!o.zwerg;
   return avatar(id, {
     groesse: zwerg ? 1.2 : o.kind ? (o.groesse || 1.42) : (o.groesse || (weiblich ? 1.66 : 1.78)),

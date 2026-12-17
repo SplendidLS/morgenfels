@@ -2,6 +2,7 @@
 import * as THREE from '../vendor/three.module.js';
 import { person, updatePerson, setzeAusdruck } from './figures.js';
 import { avatar, updateAvatar } from './avatar.js';
+import { menue as sozialMenue, stufe } from './sozial.js';
 
 export function npc(E, def) {
   const p = def.avatar ? avatar(def.avatar, { groesse: def.aussehen?.groesse || 1.75, ...(def.av || {}) }) : person(def.aussehen || {});
@@ -16,10 +17,11 @@ export function npc(E, def) {
   const kopf = new THREE.Vector3();
   const it = def.gespraech ? E.interaktion({
     pos: new THREE.Vector3(), radius: def.radius || 1.9,
-    text: () => (E.store.figur(def.id).getroffen ? `Mit ${def.name} sprechen` : `Ansprechen: ${def.beschreibung || def.name}`),
+    text: () => { const f = E.store.figur(def.id); return f.getroffen ? `Mit ${def.name} sprechen  ·  ${stufe(f.beziehung || 0).name}${def.sozial === false || E.istTouch ? '' : '  ·  G: Gemeinsam'}` : `Ansprechen: ${def.beschreibung || def.name}`; },
     aktion: () => reden(E, p),
     bedingung: () => (def.bedingung ? def.bedingung() : true),
   }) : null;
+  if (it && def.sozial !== false) it.sozial = () => sozialAufruf(E, p);
   E.jedenFrame((dt, t, spPos) => {
     if (p.istAvatar) updateAvatar(p, dt, t, spPos); else updatePerson(p, dt, t, spPos);
     if (it) { p.kopf.getWorldPosition(kopf); it.pos.copy(kopf); it.pos.y -= 0.15; }
@@ -58,6 +60,11 @@ export async function reden(E, p) {
     ctx.vorgestellt = vorgestellt;
     await def.gespraech(ctx);
     if (!st.figur(def.id).getroffen) vorgestellt();
+    // Auf Touchgeraeten gibt es keine Taste G: gemeinsame Aktionen am Ende anbieten
+    if (E.istTouch && def.sozial !== false && !E.ui.offen()) {
+      const k = await E.ui.sag(def.name, 'Möchtest du noch etwas mit ihr oder ihm machen?', ['Gemeinsam etwas tun', 'Nein, danke'], { figur: p });
+      if (k === 0) await sozialMenue(E, p);
+    }
   } finally {
     setzeAusdruck(p, def.ausdruck || 'neutral');
     p.blickZiel = null; p.redet = false;
@@ -80,4 +87,15 @@ export function hintergrundGespraech(E, pos, radius, zeilen, figuren = {}) {
     if (fig) { fig.redet = true; setTimeout(() => { fig.redet = false; }, Math.min(3800, 400 + text.length * 45)); }
     i++; warte = 2.6 + text.length * 0.035;
   });
+}
+
+// Taste G: gemeinsame Aktionen mit einer bekannten Figur
+let sozialLaeuft = false;
+export async function sozialAufruf(E, p) {
+  if (sozialLaeuft || laeuft) return; sozialLaeuft = true;
+  const auge = E.augenPos(new THREE.Vector3());
+  p.blickZiel = auge;
+  const pausiert = p.weg; if (pausiert) { p.weg = null; p.laeuft = false; }
+  try { await sozialMenue(E, p); }
+  finally { p.blickZiel = null; p.redet = false; if (pausiert) p.weg = pausiert; sozialLaeuft = false; }
 }

@@ -371,6 +371,7 @@ function mimikAnwenden(a, dt) {
 export function avatar(id, opts = {}) {
   const groesse = opts.groesse || 1.75;
   const root = new THREE.Group();
+  (window.__avatare ||= []).push({ id, root, get a() { return a; } }); // nur fuer automatische Tests
   const kopfPunkt = new THREE.Object3D(); kopfPunkt.position.y = groesse - 0.1; root.add(kopfPunkt);
   const a = {
     istAvatar: true, root, kopf: kopfPunkt, arme: [new THREE.Object3D(), new THREE.Object3D()],
@@ -416,7 +417,15 @@ export function avatar(id, opts = {}) {
     for (const act of Object.values(a.aktionen)) act.time = Math.random() * act.getClip().duration;
     spiele(a, opts.hocker ? 'hocker' : opts.sitzt ? 'sitzen' : 'stehen', 0);
     a.bereit = true;
-  })().catch((e) => console.error('Figur konnte nicht geladen werden', id, e));
+  })().catch((e) => {
+    // Nicht stillschweigend ohne Figur bleiben: einmal neu versuchen
+    console.error('Figur konnte nicht geladen werden', id, e);
+    if (!opts._zweiterVersuch) setTimeout(() => {
+      const b = avatar(id, { ...opts, _zweiterVersuch: true });
+      const pruefe = setInterval(() => { if (b.bereit) { clearInterval(pruefe); Object.assign(a, { modell: b.modell, mixer: b.mixer, knochen: b.knochen, aktionen: b.aktionen, aktiv: b.aktiv, lidStart: b.lidStart, mimik: b.mimik, bereit: true }); for (const k of ['mh', 'mhMeshes', 'mhKoerper', 'mhModell', 'mhMorph', 'mhAusdruck', 'mhMat', 'mhHaar']) if (b[k] !== undefined) a[k] = b[k]; root.add(b.modell); } }, 300);
+      setTimeout(() => clearInterval(pruefe), 30000);
+    }, 1500);
+  });
   return a;
 }
 

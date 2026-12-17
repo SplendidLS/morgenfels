@@ -4,7 +4,7 @@ import * as B from '../bau.js';
 import * as T from '../textures.js';
 import { avatar, updateAvatar } from '../avatar.js';
 import { zufallsAussehen } from '../mhkind.js';
-import { banner, menge, hausWertung } from '../reise.js';
+import { banner, hausWertung } from '../reise.js';
 import { claraAussehen } from './bahnhof.js';
 import { HAEUSER } from '../data.js';
 
@@ -102,9 +102,11 @@ export async function bauen(E, opts = {}) {
     sitzend(x, -12 - (seed % 3), seed++, haus, -1);
     sitzend(x, -15.5 + (seed % 2), seed++, haus, 1);
   }
-  const silh = [];
-  for (const x of Object.values(TISCH_X)) for (const s of [-1, 1]) for (let z = -6.5; z > -26; z -= 1.1) { if (z < -10 && z > -18) continue; if (Math.random() < 0.2) continue; silh.push([x + s * 0.95, 0.12, z, 0.62 + Math.random() * 0.1]); }
-  menge(sc, silh, { farbe: '#16161c', hoehe: 1.5 });
+  // Weitere Schueler (je nach Grafikstufe), alle als vollstaendige Figuren
+  const q = st.s.einstellungen.qualitaet;
+  const proTisch = q === 'hoch' ? 4 : q === 'mittel' ? 2 : 1;
+  const zPlaetze = [-7.2, -24.5, -9.4, -22.2, -18.6, -6.2];
+  for (const [haus, x] of Object.entries(TISCH_X)) for (let i = 0; i < proTisch; i++) sitzend(x, zPlaetze[i] + (seed % 2) * 0.3, seed++, haus, i % 2 ? 1 : -1);
   // Lehrer
   const lehrer = [];
   const lehrerDef = [['m01', -4, '#2a2a3a'], ['f02', -2, '#3a3428'], ['m12', 2, '#3a2a1a'], ['m13', 4, '#1a2a3a']];

@@ -23,6 +23,10 @@
 - Große Halle: Rede der Rektorin, Einteilung am Herzstein. Seine Flamme schwankt zwischen den zwei Häusern, die am besten zu deinen Werten passen, und du darfst wählen. Danach Festessen.
 - Gemeinschaftsraum des eigenen Hauses mit Vertrauensschüler(in), erste Nacht im Schlafsaal, Ende von Teil 2.
 
+## Beziehungen
+
+Jede Figur, die du kennst, hat eine Beziehung zu dir: Hasst dich, Feinde, Mag dich nicht, Neutral, Mag dich, Gute Freunde, Sehr gute Freunde, Beste Freunde. Mit G (wenn du die Figur ansiehst) kannst du dich unterhalten, etwas schenken, Zeit verbringen, abklatschen, ein Geheimnis anvertrauen oder ein Freundschaftsband schenken. Bei schlechter Beziehung kannst du dich versöhnen, provozieren oder streiten. Jede Aktion hat eine Ruhezeit in Spielzeit, und nahe den Extremen wirkt sie schwächer. Freundschaften entstehen deshalb langsam. Das Spiel hat keine Levels.
+
 ## Figuren
 
 Die realistischen Figuren und Animationen stammen aus der Microsoft-Rocketbox-Bibliothek (MIT-Lizenz, siehe assets/LIZENZ-Rocketbox.txt). Umhänge, Hüte und Bärte werden im Spiel erzeugt und bewegen sich mit dem Skelett.
@@ -31,7 +35,7 @@ Die Kinder (deine Spielfigur, Clara und die Mitschüler) sind MakeHuman-Figuren 
 
 ## Steuerung
 
-Maus (ins Bild klicken) zum Umsehen, W A S D zum Gehen, Umschalt zum Laufen, E zum Sprechen und Benutzen, Tab oder M für das Menü, L Einkaufsliste, I Inventar, J Tagebuch, F Licht am Zauberstab. Auf Touchgeräten: links ziehen zum Gehen, rechts ziehen zum Umsehen.
+Maus (ins Bild klicken) zum Umsehen, W A S D zum Gehen, Umschalt zum Laufen, E zum Sprechen und Benutzen, G für gemeinsame Aktionen mit einer bekannten Figur, Tab oder M für das Menü, L Einkaufsliste, I Inventar, J Tagebuch, F Licht am Zauberstab. Auf Touchgeräten: links ziehen zum Gehen, rechts ziehen zum Umsehen.
 
 ## Testhilfe
 

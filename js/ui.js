@@ -1,5 +1,6 @@
 // Benutzeroberflaeche: HUD, Dialoge, Laeden, Menue, Briefe, Eingaben. Alles DOM ueber der Canvas.
-import { ITEMS, LISTE_GRUPPEN, LADEN, fmtGeld, TRAIT_NAMEN, CHAR_OPTIONEN } from './data.js';
+import { ITEMS, LISTE_GRUPPEN, LADEN, fmtGeld, TRAIT_NAMEN, CHAR_OPTIONEN, HAEUSER } from './data.js';
+import { stufe } from './sozial.js';
 
 const $ = (sel, el = document) => el.querySelector(sel);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -295,6 +296,7 @@ export class UI {
           <div><span>Haare</span><b><i class="farbe" style="background:${f.haar}"></i>${esc(CHAR_OPTIONEN.frisurNamen[f.frisur] || '')}</b></div>
           <div><span>Augen</span><b><i class="farbe" style="background:${f.augen}"></i></b></div>
           <div><span>Kleidung</span><b><i class="farbe" style="background:${f.pulli}"></i>${st.anzahl('umhang') ? 'Pullover, Arbeitsumhang im Gepäck' : 'Pullover'}</b></div>
+          ${s.flags.haus && HAEUSER[s.flags.haus] ? `<div><span>Haus</span><b>${esc(HAEUSER[s.flags.haus].name)}</b></div>` : ''}
           ${s.zauberstab ? `<div><span>Zauberstab</span><b>${esc(s.zauberstab.holz)}, ${esc(s.zauberstab.kern)}, ${s.zauberstab.laenge} cm, ${esc(s.zauberstab.biegsamkeit)}</b></div>` : ''}
           ${s.haustier ? `<div><span>Haustier</span><b>${esc(ITEMS[s.haustier.art].name)} ${esc(s.haustier.name)}</b></div>` : ''}
         </div>
@@ -320,9 +322,9 @@ export class UI {
     } else if (tab === 'bekannte') {
       const l = Object.entries(s.figuren).filter(([, f]) => f.name && f.getroffen);
       h = '<h2>Beziehungen</h2>' + (l.length ? `<div class="balken bez">${l.map(([, f]) => {
-        const b = f.beziehung, txt = b > 30 ? 'mag dich' : b > 8 ? 'freundlich' : b < -20 ? 'verärgert' : b < -5 ? 'kühl' : 'neutral';
-        return `<div><span>${esc(f.name)}<small>${esc(f.rolle || '')}</small></span><i class="${b < 0 ? 'neg' : ''}" style="width:${Math.min(100, 50 + b / 2)}%"></i><em>${txt}</em></div>`;
-      }).join('')}</div>` : '<p>Du hast noch niemanden kennengelernt.</p>');
+        const b = f.beziehung, s = stufe(b);
+        return `<div><span>${esc(f.name)}<small>${esc(f.rolle || '')}</small></span><i class="${b < 0 ? 'neg' : ''}" style="width:${Math.max(2, Math.min(100, 50 + b / 2))}%;background:${s.farbe}"></i><em style="color:${s.farbe}">${s.name}</em></div>`;
+      }).join('')}</div><p class="klein">Beziehungen wachsen langsam. Wenn du jemanden ansiehst, kannst du mit G etwas gemeinsam tun: unterhalten, etwas schenken, Zeit verbringen. Wer dich nicht mag, mit dem kannst du dich versöhnen oder streiten.</p>` : '<p>Du hast noch niemanden kennengelernt.</p>');
     } else if (tab === 'tagebuch') {
       h = '<h2>Tagebuch</h2>' + (s.tagebuch.length ? s.tagebuch.slice().reverse().map((e) => `<div class="eintrag"><div class="e-datum">${esc(e.datum)}</div><div class="e-titel">${esc(e.titel)}</div><p>${esc(e.text)}</p></div>`).join('') : '<p>Noch keine Einträge.</p>');
     } else if (tab === 'einstellungen') {
@@ -342,6 +344,7 @@ export class UI {
         <div><span>Umsehen</span><b>Maus (ins Bild klicken)</b></div>
         <div><span>Gehen</span><b>W A S D oder Pfeiltasten, Umschalt zum Laufen</b></div>
         <div><span>Sprechen, benutzen</span><b>E</b></div>
+        <div><span>Gemeinsam etwas tun (bekannte Figur ansehen)</span><b>G</b></div>
         <div><span>Menü</span><b>Tab, M oder Esc</b></div>
         <div><span>Einkaufsliste / Inventar / Tagebuch</span><b>L / I / J</b></div>
         <div><span>Licht am Zauberstab</span><b>F (sobald du einen hast)</b></div>

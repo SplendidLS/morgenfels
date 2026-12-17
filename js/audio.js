@@ -254,10 +254,48 @@ export class Audio {
       fl.type = typ; fl.frequency.value = f; fl.Q.value = q;
       s.connect(fl); s.start(0, Math.random() * 2); nodes.push(s, fl); return fl;
     };
-    if (k === 'menge') { // Stimmengewirr: viele leise, gefilterte Silben in Stimmlage
-      const tp = c.createBiquadFilter(); tp.type = 'lowpass'; tp.frequency.value = 1800; tp.connect(g); nodes.push(tp);
-      ziel = 0.5;
-      iv = setInterval(() => { for (let i = 0; i < 3; i++) if (Math.random() < 0.7) this.silbe(tp, Math.random() * 0.12); }, 110);
+    if (k === 'menge') { // Stimmengewirr: fortlaufende, weich gefilterte Stimmen mit Satzmelodie, im Raumhall verschmolzen
+      const tp = c.createBiquadFilter(); tp.type = 'lowpass'; tp.frequency.value = 950; tp.Q.value = 0.5;
+      const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 140;
+      tp.connect(hp); hp.connect(g);
+      const hs = c.createGain(); hs.gain.value = 0.6; hp.connect(hs); hs.connect(this.hall);
+      nodes.push(tp, hp, hs);
+      const stimmen = [];
+      for (let i = 0; i < 7; i++) {
+        const o = c.createOscillator(); o.type = 'triangle';
+        const grund = i % 2 ? 105 + Math.random() * 30 : 190 + Math.random() * 40;
+        o.frequency.value = grund;
+        const f1 = c.createBiquadFilter(); f1.type = 'bandpass'; f1.Q.value = 1.6; f1.frequency.value = 500;
+        const f2 = c.createBiquadFilter(); f2.type = 'bandpass'; f2.Q.value = 2.2; f2.frequency.value = 1300;
+        const f2g = c.createGain(); f2g.gain.value = 0.35;
+        const vg = c.createGain(); vg.gain.value = 0;
+        const pan = c.createStereoPanner ? c.createStereoPanner() : null;
+        o.connect(f1); o.connect(f2); f2.connect(f2g); f1.connect(vg); f2g.connect(vg);
+        if (pan) { pan.pan.value = (Math.random() - 0.5) * 1.6; vg.connect(pan); pan.connect(tp); } else vg.connect(tp);
+        o.start();
+        nodes.push(o, f1, f2, f2g, vg); if (pan) nodes.push(pan);
+        stimmen.push({ o, f1, f2, vg, grund, frei: c.currentTime + Math.random() * 2, satz: 0 });
+      }
+      ziel = 0.55;
+      iv = setInterval(() => {
+        const t = c.currentTime;
+        for (const v of stimmen) {
+          if (t < v.frei - 0.05) continue;
+          if (v.satz <= 0) { // Pause zwischen Saetzen, dann neuer Satz mit 4 bis 12 Silben
+            v.satz = 4 + Math.floor(Math.random() * 9); v.frei = t + 0.4 + Math.random() * 1.6; v.lage = 0.95 + Math.random() * 0.15; continue;
+          }
+          const d = 0.12 + Math.random() * 0.16, st = Math.max(t, v.frei);
+          const tonhoehe = v.grund * v.lage * (1 + (v.satz > 2 ? 0.04 : -0.08) * Math.random());
+          v.o.frequency.setTargetAtTime(tonhoehe, st, 0.05);
+          v.f1.frequency.setTargetAtTime(350 + Math.random() * 450, st, 0.03);
+          v.f2.frequency.setTargetAtTime(900 + Math.random() * 1100, st, 0.03);
+          const laut = 0.05 + Math.random() * 0.04;
+          v.vg.gain.setTargetAtTime(laut, st, 0.025);
+          v.vg.gain.setTargetAtTime(0.008, st + d * 0.75, 0.03);
+          v.frei = st + d; v.satz--;
+          if (v.satz <= 0) v.vg.gain.setTargetAtTime(0, st + d, 0.06);
+        }
+      }, 60);
     } else if (k === 'bahnhof') { // ferne Durchsagen-Glocke und Rollkoffer
       ziel = 0.5;
       iv = setInterval(() => {
